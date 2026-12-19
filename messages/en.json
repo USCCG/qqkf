@@ -64,5 +64,22 @@
 	"lookup_busy": "Looking up…",
 	"lookup_nothing": "No route known. Choose the airports yourself.",
 	"lookup_check": "Route data can be out of date, so check it.",
-	"lookup_failed": "The route could not be looked up. Are you online?"
+	"lookup_failed": "The route could not be looked up. Are you online?",
+	"friends": "Friends",
+	"your_name": "Your name, as friends see it",
+	"add_friend": "Add {name} as a friend?",
+	"share_my_flights": "Share my flights",
+	"add": "Add",
+	"friend_request": "{name} wants to be your friend",
+	"accept": "Accept",
+	"decline": "Decline",
+	"invite": "Invite a friend",
+	"invite_explain": "Send this link, or show the code, to one friend. Keep this page open until you have accepted them.",
+	"invite_link": "Invite link",
+	"invite_qr": "QR code of the invite link",
+	"last_synced": "Last synced {time}, flights: {count}",
+	"never_synced": "Waiting to connect",
+	"confirm_remove_friend": "Remove {name}?",
+	"remove_friend": "Remove",
+	"online_note": "Flights are exchanged only while you and your friend both have this app open."
 }
