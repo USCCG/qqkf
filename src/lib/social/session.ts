@@ -1,11 +1,12 @@
 import * as v from 'valibot';
 import type { Friend, SocialDb } from './db.ts';
+import type { GroupMessage } from './group-protocol.ts';
 import { type InviteCode, newSecret } from './invite.ts';
 import { type Message, messageSchema, type SharedFlight } from './protocol.ts';
 
 /** A room being listened in. */
 export interface Link {
-	send(message: Message, peerId: string): void;
+	send(message: Message | GroupMessage, peerId: string): void;
 	close(): void;
 }
 
