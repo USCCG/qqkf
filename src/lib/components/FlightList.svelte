@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import Icon from '#lib/components/Icon.svelte';
 	import type { SharedFlight } from '#lib/social/protocol.ts';
 	import { formatDate } from '#lib/format.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -36,6 +37,7 @@
 					{#if linked}
 						<a class="row padding wave" href={resolve('/flight/[id]', { id: flight.id })}>
 							{@render summary(flight)}
+							<Icon name="chevron" />
 						</a>
 					{:else}
 						<div class="row padding">{@render summary(flight)}</div>

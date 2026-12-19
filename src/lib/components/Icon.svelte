@@ -1,6 +1,7 @@
 <script lang="ts" module>
 	import add from '@material-symbols/svg-400/outlined/add.svg?raw';
 	import chart from '@material-symbols/svg-400/outlined/bar_chart.svg?raw';
+	import chevron from '@material-symbols/svg-400/outlined/chevron_right.svg?raw';
 	import group from '@material-symbols/svg-400/outlined/group.svg?raw';
 	import home from '@material-symbols/svg-400/outlined/home.svg?raw';
 	import map from '@material-symbols/svg-400/outlined/map.svg?raw';
@@ -12,6 +13,7 @@
 	const paths = {
 		add: outline(add),
 		chart: outline(chart),
+		chevron: outline(chevron),
 		group: outline(group),
 		home: outline(home),
 		map: outline(map),
