@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import Crossings from '#lib/components/Crossings.svelte';
 	import FlightList from '#lib/components/FlightList.svelte';
 	import { splitByDate } from '#lib/domain/logbook.ts';
 	import { live } from '#lib/live.ts';
@@ -18,6 +19,7 @@
 	{#if friend.flights.length === 0}
 		<p>{m.friend_no_flights()}</p>
 	{/if}
+	<Crossings theirs={friend.flights} />
 	<FlightList title={m.upcoming_flights()} flights={split.upcoming} linked={false} />
 	<FlightList title={m.past_flights()} flights={split.past} linked={false} />
 {:else if $friends}

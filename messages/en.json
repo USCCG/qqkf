@@ -102,5 +102,9 @@
 	"stats_timed": "from flights with both times: {count}",
 	"stats_years": "Years",
 	"stats_airports": "Airports",
-	"stats_countries": "Countries"
+	"stats_countries": "Countries",
+	"map_friends": "Show friends’ routes",
+	"crossed_paths": "Crossed paths",
+	"same_flight": "{date}: same flight, {place}",
+	"same_airport": "{date}: both at {place}"
 }
