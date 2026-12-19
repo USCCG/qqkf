@@ -10,6 +10,11 @@ function basePath(): '' | `/${string}` {
 }
 
 export default defineConfig({
+	build: {
+		// BeerCSS points at dozens of shapes and icon fonts that the app does not use. Inlined
+		// they would double the stylesheet; as files they are never fetched.
+		assetsInlineLimit: (file) => (file.includes('beercss') ? false : undefined)
+	},
 	plugins: [
 		// Keep these options in step with the `i18n` script in package.json.
 		paraglideVitePlugin({
@@ -35,7 +40,8 @@ export default defineConfig({
 				scope: `${basePath()}/`,
 				// Includes the bundled datasets, so airport search works offline.
 				generateSW: {
-					globPatterns: ['client/**/*.{js,css,ico,png,svg,webmanifest,wasm}', 'client/data/*.json']
+					globPatterns: ['client/**/*.{js,css,ico,png,svg,webmanifest,wasm}', 'client/data/*.json'],
+					globIgnores: ['client/_app/immutable/assets/*.svg']
 				},
 				kit: { adapterFallback: '404.html', spa: true },
 				manifest: {

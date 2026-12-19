@@ -1,19 +1,31 @@
 :root {
 	color-scheme: light dark;
-	font-family: system-ui, sans-serif;
-	line-height: 1.5;
 }
 
-body {
+h1 {
+	font-size: 1.75rem;
+	margin-block: 1rem;
+}
+
+h2 {
+	font-size: 1.25rem;
+}
+
+main.responsive {
 	max-width: 48rem;
-	margin: 0 auto;
-	padding: 1rem;
 }
 
-nav {
-	display: flex;
-	gap: 1rem;
-	flex-wrap: wrap;
+/* Six destinations have to fit across a small phone. */
+nav.bottom {
+	gap: 0;
+	padding-inline: 0;
+}
+
+nav.bottom > a {
+	flex: 1 1 0;
+	min-inline-size: 0;
+	font-size: 0.7rem;
+	letter-spacing: normal;
 }
 
 form label {
@@ -21,6 +33,25 @@ form label {
 	margin-block: 0.5rem;
 }
 
+/* Fields that have not been given a Material style yet must still look like fields. */
+input:not([type='checkbox'], [type='file'], .field *),
+select:not(.field *),
+textarea:not(.field *) {
+	border: 1px solid var(--outline);
+	border-radius: 0.25rem;
+	padding: 0.5rem;
+	background: var(--surface);
+	color: var(--on-surface);
+}
+
+/* BeerCSS hides these until they are wrapped in one of its fields. */
+:not(.field) > input:is([type='date'], [type='time'], [type='file']) {
+	opacity: 1;
+	position: static;
+	inline-size: auto;
+	block-size: auto;
+}
+
 [aria-invalid='true'] {
-	outline: 2px solid red;
+	outline: 2px solid var(--error);
 }

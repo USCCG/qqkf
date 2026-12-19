@@ -31,6 +31,7 @@
 		"@eslint/js": "^10.0.1",
 		"@inlang/paraglide-js": "^3.5.1",
 		"@inlang/plugin-message-format": "^4.6.4",
+		"@material-symbols/svg-400": "^0.51.0",
 		"@photostructure/tz-lookup": "^11.8.0",
 		"@playwright/test": "^1.66.1",
 		"@size-limit/file": "^14.3.0",
@@ -68,6 +69,7 @@
 	"dependencies": {
 		"aws4fetch": "^1.0.20",
 		"bcbp": "^6.0.2",
+		"beercss": "^5.0.3",
 		"bits-ui": "^2.24.1",
 		"d3-geo": "^3.1.2",
 		"dexie": "^4.4.7",

@@ -8,4 +8,4 @@ const initial = [...html.matchAll(/href="\.\/(_app\/[^"]+\.(?:js|css))"/g)].map(
 );
 if (initial.length === 0) throw new Error('No preloaded assets found in build/index.html');
 
-export default [{ name: 'initial load', path: initial, limit: '90 kB' }] satisfies SizeLimitConfig;
+export default [{ name: 'initial load', path: initial, limit: '100 kB' }] satisfies SizeLimitConfig;
