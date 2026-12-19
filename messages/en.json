@@ -74,7 +74,7 @@
 	"accept": "Accept",
 	"decline": "Decline",
 	"invite": "Invite a friend",
-	"invite_explain": "Send this link, or show the code, to one friend. Keep this page open until you have accepted them.",
+	"invite_explain": "Send this link, or show the code, to one friend. If they run the app somewhere else, they paste the link into their Friends page. Keep this page open until you have accepted them.",
 	"invite_link": "Invite link",
 	"invite_qr": "QR code of the invite link",
 	"last_synced": "Last synced {time}, flights: {count}",
@@ -133,5 +133,9 @@
 	"relays_recommended": "Recommended public relays",
 	"relays_recommended_help": "You and your friend need at least one relay in common, so use the same list. Relay operators can see your IP address, not your flights.",
 	"relays_use": "Use these relays",
-	"relays_filled": "Filled in below. Press Save to keep them."
+	"relays_filled": "Filled in below. Press Save to keep them.",
+	"paste_invite": "Or paste a friend’s invite",
+	"paste_open": "Open invite",
+	"paste_invalid": "That is not an invite.",
+	"paste_own": "That is your own invite."
 }

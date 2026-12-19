@@ -21,6 +21,10 @@ Nothing is live: there are no delays, gates or positions.
 - Storage keys and the TURN password are kept unencrypted in your browser.
 - Browsers can delete site data. Keep a backup.
 
+Friends do not need to use the same website: one can run the app locally and the other elsewhere.
+Paste the invite link into the Friends page. Both still need a relay in common, and the app must be
+served over HTTPS or from `localhost`.
+
 Other services the app talks to, and when:
 
 | Service                              | When                             |

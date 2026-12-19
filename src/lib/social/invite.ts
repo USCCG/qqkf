@@ -31,3 +31,11 @@ export function decodeInvite(code: string): InviteCode | undefined {
 		return undefined;
 	}
 }
+
+/**
+ * Reads an invite from a pasted link or bare code. The address in the link is ignored: it is
+ * wherever the inviter runs the app, which may be somewhere the reader cannot reach.
+ */
+export function readInvite(text: string): InviteCode | undefined {
+	return decodeInvite(text.trim().replace(/^.*#invite=/s, ''));
+}

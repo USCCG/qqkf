@@ -9,10 +9,14 @@
 	import TextField from '#lib/components/TextField.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { createProfile, friendRequests, session, socialDb } from '#lib/social/client.ts';
-	import { decodeInvite, encodeInvite } from '#lib/social/invite.ts';
+	import { encodeInvite, type InviteCode, readInvite } from '#lib/social/invite.ts';
 
 	const me = live(async () => (await socialDb.profile.get('me')) ?? null);
-	const incoming = $derived(decodeInvite(page.url.hash.replace('#invite=', '')));
+	// From the address if the link was opened here, otherwise from what was pasted.
+	let pasted = $state.raw<InviteCode>();
+	const incoming = $derived(pasted ?? readInvite(page.url.hash));
+	let pasteText = $state('');
+	let pasteError = $state('');
 
 	let name = $state('');
 	let share = $state(true);
@@ -29,9 +33,22 @@
 		link = new SvelteURL(path, location.href).href;
 	}
 
+	function openPasted(event: SubmitEvent, myId: string): void {
+		event.preventDefault();
+		const read = readInvite(pasteText);
+		if (!read) pasteError = m.paste_invalid();
+		else if (read.userId === myId) pasteError = m.paste_own();
+		else {
+			pasted = read;
+			pasteText = '';
+			pasteError = '';
+		}
+	}
+
 	async function addIncoming(): Promise<void> {
 		if (!incoming) return;
 		await (await session()).addFromInvite(incoming, share);
+		pasted = undefined;
 		// Drop the secret from the address bar and history.
 		await goto(resolve('/friends'), { replace: true });
 	}
@@ -89,6 +106,16 @@
 		<TextField label={m.invite_link()} value={link} readonly />
 		<img src="data:image/svg+xml,{encodeURIComponent(renderSVG(link))}" alt={m.invite_qr()} />
 	{/if}
+
+	<form
+		onsubmit={(event) => {
+			openPasted(event, $me.userId);
+		}}
+	>
+		<TextField label={m.paste_invite()} bind:value={pasteText} autocomplete="off" />
+		<button type="submit" class="border">{m.paste_open()}</button>
+	</form>
+	<p role="status">{pasteError}</p>
 
 	<FriendList />
 	<p>{m.online_note()}</p>

@@ -32,6 +32,14 @@ async function person(browser: Browser, name: string, to: string): Promise<Page>
 	return page;
 }
 
+test('opening an invite link offers to add the inviter', async ({ browser }) => {
+	const alice = await person(browser, 'Alice', 'HND');
+	const bob = await person(browser, 'Bob', 'SIN');
+	await alice.getByRole('button', { name: 'Invite a friend' }).click();
+	await bob.goto(await alice.getByLabel('Invite link').inputValue());
+	await expect(bob.getByRole('heading', { name: 'Add Alice as a friend?' })).toBeVisible();
+});
+
 test('two people pair by invite link and receive each other’s flights', async ({ browser }) => {
 	test.setTimeout(90_000);
 	const alice = await person(browser, 'Alice', 'HND');
@@ -39,7 +47,10 @@ test('two people pair by invite link and receive each other’s flights', async 
 
 	await alice.getByRole('button', { name: 'Invite a friend' }).click();
 	const link = await alice.getByLabel('Invite link').inputValue();
-	await bob.goto(link);
+	// As if Alice ran the app on a machine Bob cannot reach: he pastes instead of opening it.
+	const elsewhere = link.replace(/^http:\/\/[^/]+/, 'http://unreachable.invalid:5176');
+	await bob.getByLabel('paste a friend’s invite').fill(elsewhere);
+	await bob.getByRole('button', { name: 'Open invite' }).click();
 	await bob.getByRole('button', { name: 'Add', exact: true }).click();
 
 	await alice.getByRole('button', { name: 'Accept' }).click({ timeout: 30_000 });
