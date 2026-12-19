@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { live } from '#lib/live.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
@@ -15,7 +16,7 @@
 <ul>
 	{#each $friends ?? [] as friend (friend.userId)}
 		<li>
-			<b>{friend.name}</b>
+			<a href={resolve('/friends/[userId]', { userId: friend.userId })}><b>{friend.name}</b></a>
 			<span>
 				{friend.syncedAt
 					? m.last_synced({ time: time(friend.syncedAt), count: friend.flights.length })

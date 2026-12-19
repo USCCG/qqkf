@@ -1,22 +1,35 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import type { Flight } from '#lib/domain/flight.ts';
+	import type { SharedFlight } from '#lib/social/protocol.ts';
 	import { formatDate } from '#lib/format.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
-	let { title, flights }: { title: string; flights: readonly Flight[] } = $props();
+	interface Props {
+		title: string;
+		flights: readonly SharedFlight[];
+		/** Only one's own flights have a page to open. */
+		linked?: boolean;
+	}
+
+	let { title, flights, linked = true }: Props = $props();
 </script>
+
+{#snippet summary(flight: SharedFlight)}
+	<time datetime={flight.date}>{formatDate(flight.date)}</time>
+	<b>{m.route({ from: flight.from, to: flight.to })}</b>
+	{flight.flightNumber}
+{/snippet}
 
 {#if flights.length > 0}
 	<h2>{title}</h2>
 	<ul>
 		{#each flights as flight (flight.id)}
 			<li>
-				<a href={resolve('/flight/[id]', { id: flight.id })}>
-					<time datetime={flight.date}>{formatDate(flight.date)}</time>
-					<b>{m.route({ from: flight.from, to: flight.to })}</b>
-					{flight.flightNumber}
-				</a>
+				{#if linked}
+					<a href={resolve('/flight/[id]', { id: flight.id })}>{@render summary(flight)}</a>
+				{:else}
+					<div class="row">{@render summary(flight)}</div>
+				{/if}
 			</li>
 		{/each}
 	</ul>
@@ -28,7 +41,8 @@
 		padding: 0;
 	}
 
-	a {
+	a,
+	.row {
 		display: flex;
 		color: inherit;
 		text-decoration: none;

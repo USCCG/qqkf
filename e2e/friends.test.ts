@@ -46,4 +46,7 @@ test('two people pair by invite link and receive each other’s flights', async 
 
 	await expect(alice.getByRole('listitem')).toContainText('flights: 1', { timeout: 30_000 });
 	await expect(bob.getByRole('listitem')).toContainText('flights: 1', { timeout: 30_000 });
+
+	await bob.getByRole('link', { name: 'Alice' }).click();
+	await expect(bob.getByRole('listitem')).toContainText('LHR → HND');
 });

@@ -7,10 +7,10 @@ export function today(now = new Date()): string {
 }
 
 /** Splits a newest-first list; upcoming flights are returned soonest first. */
-export function splitByDate(
-	flights: readonly Flight[],
+export function splitByDate<T extends Pick<Flight, 'date'>>(
+	flights: readonly T[],
 	on = today()
-): { upcoming: Flight[]; past: Flight[] } {
+): { upcoming: T[]; past: T[] } {
 	return {
 		upcoming: flights.filter((flight) => flight.date >= on).reverse(),
 		past: flights.filter((flight) => flight.date < on)

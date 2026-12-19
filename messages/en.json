@@ -81,5 +81,7 @@
 	"never_synced": "Waiting to connect",
 	"confirm_remove_friend": "Remove {name}?",
 	"remove_friend": "Remove",
-	"online_note": "Flights are exchanged only while you and your friend both have this app open."
+	"online_note": "Flights are exchanged only while you and your friend both have this app open.",
+	"friend_no_flights": "No flights received yet.",
+	"friend_not_found": "This friend does not exist."
 }
