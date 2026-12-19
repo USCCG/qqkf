@@ -21,6 +21,13 @@ export class FlightStore {
 		return this.#put(crypto.randomUUID(), draft);
 	}
 
+	/** All or nothing. */
+	async addMany(drafts: readonly FlightDraft[]): Promise<void> {
+		await this.#db.transaction('rw', this.#db.flights, async () => {
+			for (const draft of drafts) await this.add(draft);
+		});
+	}
+
 	/** Replaces the whole flight, so that cleared optional fields really disappear. */
 	async update(id: string, draft: FlightDraft): Promise<Flight> {
 		return this.#put(id, draft);

@@ -54,5 +54,10 @@
 	"scan_camera": "Scan with the camera",
 	"camera_stop": "Stop camera",
 	"camera_view": "Camera view",
-	"camera_failed": "The camera could not be used. Check the permission, or scan a picture instead."
+	"camera_failed": "The camera could not be used. Check the permission, or scan a picture instead.",
+	"csv_title": "Import from myFlightradar24",
+	"csv_choose": "myFlightradar24 CSV file",
+	"csv_preview": "New flights: {fresh}. Already logged: {duplicates}. Unreadable rows: {skipped}.",
+	"csv_confirm": "Add the new flights",
+	"csv_failed": "This is not a myFlightradar24 export."
 }

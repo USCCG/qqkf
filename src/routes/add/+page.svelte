@@ -1,4 +1,5 @@
 <script lang="ts">
+	import CsvImport from '#lib/components/CsvImport.svelte';
 	import FlightForm from '#lib/components/FlightForm.svelte';
 	import ScanCamera from '#lib/components/ScanCamera.svelte';
 	import ScanImage from '#lib/components/ScanImage.svelte';
@@ -39,3 +40,6 @@
 {#key formKey}
 	<FlightForm initial={pending[0] ?? {}} onsave={save} />
 {/key}
+
+<h2>{m.csv_title()}</h2>
+<CsvImport />
