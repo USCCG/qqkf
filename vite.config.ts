@@ -35,7 +35,7 @@ export default defineConfig({
 				scope: `${basePath()}/`,
 				// Includes the bundled datasets, so airport search works offline.
 				generateSW: {
-					globPatterns: ['client/**/*.{js,css,ico,png,svg,webmanifest}', 'client/data/*.json']
+					globPatterns: ['client/**/*.{js,css,ico,png,svg,webmanifest,wasm}', 'client/data/*.json']
 				},
 				kit: { adapterFallback: '404.html', spa: true },
 				manifest: {

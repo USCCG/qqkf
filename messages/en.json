@@ -45,5 +45,10 @@
 	"export_file": "Export to file",
 	"import_file": "Import from file",
 	"imported": "Records updated: {count}",
-	"import_failed": "This file is not a valid backup. Nothing was imported."
+	"import_failed": "This file is not a valid backup. Nothing was imported.",
+	"scan_image": "Scan a boarding pass picture",
+	"scanning": "Reading the picture…",
+	"scan_nothing": "No boarding pass barcode was found in this picture.",
+	"scan_failed": "The picture could not be read.",
+	"scan_check": "Check and save. Flights left from this boarding pass: {count}"
 }
