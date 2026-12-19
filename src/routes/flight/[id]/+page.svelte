@@ -39,15 +39,19 @@
 		</button>
 	{:else}
 		<FlightDetails {flight} />
-		<button
-			type="button"
-			onclick={() => {
-				editing = true;
-			}}
-		>
-			{m.edit()}
-		</button>
-		<button type="button" onclick={() => void remove()}>{m.delete_flight()}</button>
+		<nav>
+			<button
+				type="button"
+				onclick={() => {
+					editing = true;
+				}}
+			>
+				{m.edit()}
+			</button>
+			<button type="button" class="border" onclick={() => void remove()}>
+				{m.delete_flight()}
+			</button>
+		</nav>
 	{/if}
 {:else if $logbook}
 	<p>{m.flight_not_found()}</p>

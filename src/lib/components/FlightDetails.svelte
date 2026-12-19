@@ -38,20 +38,27 @@
 	);
 </script>
 
-<dl>
-	{#each rows as [label, value] (label)}
-		<dt>{label()}</dt>
-		<dd>{value}</dd>
-	{/each}
-</dl>
+<article class="border round">
+	<dl class="grid">
+		{#each rows as [label, value] (label)}
+			<div class="s6">
+				<dt>{label()}</dt>
+				<dd>{value}</dd>
+			</div>
+		{/each}
+	</dl>
+</article>
 
 <style>
 	dt {
-		font-weight: bold;
+		font-size: 0.75rem;
+		color: var(--on-surface-variant);
 	}
 
 	dd {
-		margin: 0 0 0.5rem;
+		margin: 0;
+		font-size: 1rem;
 		white-space: pre-wrap;
+		overflow-wrap: anywhere;
 	}
 </style>

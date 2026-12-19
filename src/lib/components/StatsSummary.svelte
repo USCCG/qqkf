@@ -9,6 +9,16 @@
 	const number = new Intl.NumberFormat(getLocale());
 	const regions = new Intl.DisplayNames(getLocale(), { type: 'region' });
 
+	const totals = $derived<[title: string, value: string, note?: string][]>([
+		[m.stats_flights(), number.format(stats.flights)],
+		[m.stats_distance(), m.kilometres({ km: number.format(stats.distanceKm) })],
+		[
+			m.field_duration(),
+			formatDuration(stats.minutes),
+			m.stats_timed({ count: stats.timedFlights })
+		]
+	]);
+
 	const tables = $derived<[title: string, rows: Ranking][]>([
 		[m.stats_years(), stats.years],
 		[m.stats_airports(), stats.airports],
@@ -18,39 +28,42 @@
 	]);
 </script>
 
-<dl>
-	<dt>{m.stats_flights()}</dt>
-	<dd>{number.format(stats.flights)}</dd>
-	<dt>{m.stats_distance()}</dt>
-	<dd>{m.kilometres({ km: number.format(stats.distanceKm) })}</dd>
-	<dt>{m.field_duration()}</dt>
-	<dd>
-		{formatDuration(stats.minutes)}
-		<small>{m.stats_timed({ count: stats.timedFlights })}</small>
-	</dd>
+<dl class="grid">
+	{#each totals as [title, value, note] (title)}
+		<div class="s12 m4">
+			<article class="round primary-container">
+				<dt>{title}</dt>
+				<dd>{value}</dd>
+				{#if note}
+					<small>{note}</small>
+				{/if}
+			</article>
+		</div>
+	{/each}
 </dl>
 
 {#each tables as [title, rows] (title)}
 	{#if rows.length > 0}
-		<table>
-			<caption>{title} ({number.format(rows.length)})</caption>
-			<tbody>
-				{#each rows.slice(0, 10) as [name, count] (name)}
-					<tr>
-						<th scope="row">{name}</th>
-						<td>{number.format(count)}</td>
-					</tr>
-				{/each}
-			</tbody>
-		</table>
+		<article class="border round">
+			<table class="stripes">
+				<caption>{title} ({number.format(rows.length)})</caption>
+				<tbody>
+					{#each rows.slice(0, 10) as [name, count] (name)}
+						<tr>
+							<th scope="row">{name}</th>
+							<td class="right-align">{number.format(count)}</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</article>
 	{/if}
 {/each}
 
 <style>
-	table {
-		width: 100%;
-		margin-block: 1rem;
-		border-collapse: collapse;
+	dd {
+		margin: 0;
+		font-size: 1.75rem;
 	}
 
 	caption,
@@ -60,13 +73,10 @@
 
 	caption {
 		font-weight: bold;
+		margin-block-end: 0.5rem;
 	}
 
 	th {
 		font-weight: normal;
-	}
-
-	td {
-		text-align: end;
 	}
 </style>

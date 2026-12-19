@@ -127,5 +127,6 @@
 	"drive_connect": "Connect Google Drive",
 	"drive_sync": "Sync with Drive",
 	"export_csv": "Export as CSV",
-	"export_failed": "The export failed."
+	"export_failed": "The export failed.",
+	"first_flight": "Add your first flight"
 }

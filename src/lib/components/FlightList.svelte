@@ -15,9 +15,16 @@
 </script>
 
 {#snippet summary(flight: SharedFlight)}
-	<time datetime={flight.date}>{formatDate(flight.date)}</time>
-	<b>{m.route({ from: flight.from, to: flight.to })}</b>
-	{flight.flightNumber}
+	<div class="max">
+		<h6>{m.route({ from: flight.from, to: flight.to })}</h6>
+		<div>
+			<time datetime={flight.date}>{formatDate(flight.date)}</time>
+			{#if flight.departureTime}· {flight.departureTime}{/if}
+		</div>
+	</div>
+	{#if flight.flightNumber}
+		<span class="chip">{flight.flightNumber}</span>
+	{/if}
 {/snippet}
 
 {#if flights.length > 0}
@@ -25,11 +32,15 @@
 	<ul>
 		{#each flights as flight (flight.id)}
 			<li>
-				{#if linked}
-					<a href={resolve('/flight/[id]', { id: flight.id })}>{@render summary(flight)}</a>
-				{:else}
-					<div class="row">{@render summary(flight)}</div>
-				{/if}
+				<article class="border round no-padding">
+					{#if linked}
+						<a class="row padding wave" href={resolve('/flight/[id]', { id: flight.id })}>
+							{@render summary(flight)}
+						</a>
+					{:else}
+						<div class="row padding">{@render summary(flight)}</div>
+					{/if}
+				</article>
 			</li>
 		{/each}
 	</ul>
@@ -41,13 +52,17 @@
 		padding: 0;
 	}
 
-	a,
-	.row {
-		display: flex;
+	li {
+		margin-block-end: 0.5rem;
+	}
+
+	a {
 		color: inherit;
-		text-decoration: none;
-		gap: 1rem;
-		padding-block: 0.5rem;
-		border-bottom: 1px solid color-mix(in srgb, GrayText 30%, transparent);
+		border-radius: inherit;
+	}
+
+	h6 {
+		margin: 0;
+		font-size: 1.25rem;
 	}
 </style>
