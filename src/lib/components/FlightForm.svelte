@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import AirportField from '#lib/components/AirportField.svelte';
+	import RouteLookup from '#lib/components/RouteLookup.svelte';
 	import { cabinNames } from '#lib/cabins.ts';
 	import { loadAirports } from '#lib/airports.ts';
 	import type { Airports } from '#lib/domain/airports.ts';
@@ -84,6 +85,15 @@
 				aria-invalid={invalid.has(input.name)}
 			/>
 		</label>
+		{#if input.name === 'flightNumber'}
+			<RouteLookup
+				flightNumber={fields.flightNumber}
+				{airports}
+				onfound={(route) => {
+					Object.assign(fields, route);
+				}}
+			/>
+		{/if}
 	{/each}
 
 	<label>

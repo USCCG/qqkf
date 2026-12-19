@@ -59,5 +59,10 @@
 	"csv_choose": "myFlightradar24 CSV file",
 	"csv_preview": "New flights: {fresh}. Already logged: {duplicates}. Unreadable rows: {skipped}.",
 	"csv_confirm": "Add the new flights",
-	"csv_failed": "This is not a myFlightradar24 export."
+	"csv_failed": "This is not a myFlightradar24 export.",
+	"lookup_route": "Look up route",
+	"lookup_busy": "Looking up…",
+	"lookup_nothing": "No route known. Choose the airports yourself.",
+	"lookup_check": "Route data can be out of date, so check it.",
+	"lookup_failed": "The route could not be looked up. Are you online?"
 }
