@@ -1,10 +1,7 @@
 import * as v from 'valibot';
-import type { Airports } from './airports.ts';
-import type { Flight } from './flight.ts';
-import { today } from './logbook.ts';
-import { computeStats } from './stats.ts';
 
 // What group members are compared on. Totals only, so that no flight has to be shared.
+// Kept apart from the computing of them, which needs heavy libraries.
 
 export const metrics = [
 	'flights',
@@ -23,32 +20,6 @@ export type Scores = v.InferOutput<typeof scoresSchema>;
 /** A group competes over one calendar year, or over everything. */
 export const periodSchema = v.union([v.literal('all'), v.pipe(v.string(), v.regex(/^\d{4}$/))]);
 export type Period = v.InferOutput<typeof periodSchema>;
-
-/** Flights still ahead and private flights do not count. */
-export function computeScores(
-	flights: readonly Flight[],
-	airports: Airports,
-	period: Period,
-	on = today()
-): Scores {
-	const stats = computeStats(
-		flights.filter(
-			(flight) =>
-				flight.visibility === 'friends' &&
-				flight.date <= on &&
-				(period === 'all' || flight.date.startsWith(period))
-		),
-		airports
-	);
-	return {
-		flights: stats.flights,
-		distanceKm: stats.distanceKm,
-		minutes: stats.minutes,
-		airports: stats.airports.length,
-		countries: stats.countries.length,
-		airlines: stats.airlines.length
-	};
-}
 
 /** Everyone sharing the highest total. Nobody wins alone, or with nothing. */
 export function winners(

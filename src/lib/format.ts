@@ -11,3 +11,9 @@ export function formatDate(date: string): string {
 export function formatDuration(minutes: number): string {
 	return m.duration({ hours: Math.floor(minutes / 60), minutes: minutes % 60 });
 }
+
+export function formatTime(timestamp: number): string {
+	return new Intl.DateTimeFormat(getLocale(), { dateStyle: 'medium', timeStyle: 'short' }).format(
+		timestamp
+	);
+}

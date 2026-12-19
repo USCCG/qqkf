@@ -1,16 +1,11 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { formatTime } from '#lib/format.ts';
 	import { live } from '#lib/live.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { session, socialDb } from '#lib/social/client.ts';
 
 	const friends = live(() => socialDb.friends.toArray());
-
-	const time = (timestamp: number): string =>
-		new Intl.DateTimeFormat(getLocale(), { dateStyle: 'medium', timeStyle: 'short' }).format(
-			timestamp
-		);
 </script>
 
 <ul>
@@ -20,7 +15,7 @@
 				<a href={resolve('/friends/[userId]', { userId: friend.userId })}><b>{friend.name}</b></a>
 				<p>
 					{friend.syncedAt
-						? m.last_synced({ time: time(friend.syncedAt), count: friend.flights.length })
+						? m.last_synced({ time: formatTime(friend.syncedAt), count: friend.flights.length })
 						: m.never_synced()}
 				</p>
 				<label class="checkbox">

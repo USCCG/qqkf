@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { parseAirports } from './airports.ts';
 import type { Flight } from './flight.ts';
-import { computeScores, type Scores, winners } from './scores.ts';
+import { computeScores } from './compute-scores.ts';
+import { type Scores, winners } from './scores.ts';
 
 const airports = parseAirports([
 	['LHR', '', '', 'GB', 51.4706, -0.4619, 'Europe/London', '', ''],
