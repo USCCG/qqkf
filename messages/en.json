@@ -108,5 +108,18 @@
 	"same_flight": "{date}: same flight, {place}",
 	"same_airport": "{date}: both at {place}",
 	"passphrase": "Passphrase (empty: not encrypted)",
-	"passphrase_explain": "An encrypted backup cannot be recovered if you lose the passphrase."
+	"passphrase_explain": "An encrypted backup cannot be recovered if you lose the passphrase.",
+	"s3_title": "S3 or Cloudflare R2",
+	"s3_explain": "Use a key that can only reach this bucket, and allow GET and PUT from this site in the bucket’s CORS rules. The keys are kept unencrypted in this browser.",
+	"s3_endpoint": "Endpoint",
+	"s3_bucket": "Bucket",
+	"s3_region": "Region",
+	"s3_access_key": "Access key ID",
+	"s3_secret_key": "Secret access key",
+	"s3_incomplete": "Fill in every field; the endpoint is a web address.",
+	"passphrase_needed": "Enter a passphrase above: cloud copies are always encrypted.",
+	"sync_now": "Sync now",
+	"sync_busy": "Syncing…",
+	"sync_done": "Synced. Records received: {count}",
+	"sync_failed": "Sync failed. Check the settings, the passphrase and the network. Nothing was overwritten."
 }

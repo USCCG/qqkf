@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { createBackup, restoreBackup } from '#lib/backup/logbook.ts';
+	import S3Backup from '#lib/components/S3Backup.svelte';
 	import NetworkSettings from '#lib/components/NetworkSettings.svelte';
 	import { today } from '#lib/domain/logbook.ts';
 	import { download } from '#lib/download.ts';
@@ -43,4 +44,5 @@
 	/>
 </label>
 <p role="status">{status}</p>
+<S3Backup {passphrase} />
 <NetworkSettings />
