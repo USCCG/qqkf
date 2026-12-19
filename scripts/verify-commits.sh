@@ -16,8 +16,12 @@ main() {
 		git log -1 --format='=== %h %s' "$commit"
 		git checkout --quiet "$commit"
 		# Output left over from a newer commit may not be ignored by an older one.
-		rm -rf .svelte-kit build src/lib/paraglide project.inlang/cache
+		rm -rf .svelte-kit build test-results src/lib/paraglide project.inlang/cache
 		pnpm install --frozen-lockfile
+		# Each commit may pin a different Playwright, which needs its own browser.
+		if [[ -x node_modules/.bin/playwright ]]; then
+			pnpm exec playwright install ${CI:+--with-deps} chromium
+		fi
 		pnpm verify
 	done
 }

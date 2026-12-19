@@ -25,7 +25,10 @@ jobs:
       - id: pages
         uses: actions/configure-pages@v6
       - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm verify
+      # The tests expect the app at the root, so it is built again for the Pages sub-path.
+      - run: pnpm build
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
       - uses: actions/upload-pages-artifact@v5

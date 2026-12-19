@@ -18,16 +18,18 @@
 		"preview": "vite preview",
 		"prepare": "pnpm i18n && svelte-kit sync",
 		"check": "pnpm i18n && svelte-kit sync && svelte-check --fail-on-warnings --tsconfig ./tsconfig.json",
-		"verify": "pnpm check && pnpm lint && pnpm build && pnpm size",
+		"verify": "pnpm check && pnpm lint && pnpm build && pnpm size && pnpm test:e2e",
 		"format": "prettier --write .",
 		"lint": "pnpm i18n && prettier --check . && eslint --max-warnings 0 .",
 		"i18n": "paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide --strategy preferredLanguage baseLocale --silent",
-		"size": "size-limit"
+		"size": "size-limit",
+		"test:e2e": "playwright test"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
 		"@inlang/paraglide-js": "^3.5.1",
 		"@inlang/plugin-message-format": "^4.6.4",
+		"@playwright/test": "^1.66.1",
 		"@size-limit/file": "^14.3.0",
 		"@sveltejs/adapter-static": "^4.0.1",
 		"@sveltejs/kit": "^3.5.3",
@@ -42,6 +44,7 @@
 		"magicast": "^0.5.5",
 		"prettier": "^3.10.3",
 		"prettier-plugin-svelte": "^4.2.0",
+		"sirv-cli": "^3.0.1",
 		"size-limit": "^14.3.0",
 		"svelte": "^5.61.1",
 		"svelte-check": "^4.8.1",

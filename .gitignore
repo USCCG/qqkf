@@ -1,6 +1,7 @@
 node_modules
 /.svelte-kit
 /build
+/test-results
 /src/lib/paraglide
 .env
 .env.*

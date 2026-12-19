@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript-eslint';
 
 export default defineConfig(
-	{ ignores: ['build/', '.svelte-kit/', 'src/lib/paraglide/'] },
+	{ ignores: ['build/', '.svelte-kit/', 'test-results/', 'src/lib/paraglide/'] },
 	js.configs.recommended,
 	ts.configs.strictTypeChecked,
 	ts.configs.stylisticTypeChecked,
