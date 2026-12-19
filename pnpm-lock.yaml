@@ -194,6 +194,9 @@ importers:
       dexie:
         specifier: ^4.4.7
         version: 4.4.7
+      papaparse:
+        specifier: ^5.7.2
+        version: 5.7.2
       temporal-polyfill:
         specifier: ^1.0.9
         version: 1.0.9
@@ -264,9 +267,6 @@ importers:
       magicast:
         specifier: ^0.5.5
         version: 0.5.5
-      papaparse:
-        specifier: ^5.7.2
-        version: 5.7.2
       prettier:
         specifier: ^3.10.3
         version: 3.10.3

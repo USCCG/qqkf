@@ -48,7 +48,6 @@
 		"globals": "^17.15.0",
 		"jiti": "^2.7.0",
 		"magicast": "^0.5.5",
-		"papaparse": "^5.7.2",
 		"prettier": "^3.10.3",
 		"prettier-plugin-svelte": "^4.2.0",
 		"sirv-cli": "^3.0.1",
@@ -66,6 +65,7 @@
 		"bcbp": "^6.0.2",
 		"bits-ui": "^2.24.1",
 		"dexie": "^4.4.7",
+		"papaparse": "^5.7.2",
 		"temporal-polyfill": "^1.0.9",
 		"valibot": "^1.6.0",
 		"zxing-wasm": "^3.1.9"
