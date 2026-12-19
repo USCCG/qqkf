@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import GroupInviteLink from '#lib/components/GroupInviteLink.svelte';
+	import Leaderboard from '#lib/components/Leaderboard.svelte';
 	import JoinRequests from '#lib/components/JoinRequests.svelte';
 	import { formatTime } from '#lib/format.ts';
 	import { live } from '#lib/live.ts';
@@ -56,6 +57,12 @@
 			</li>
 		{/each}
 	</ul>
+
+	{#if group.members.length > 0}
+		<h2>{m.leaderboard()}</h2>
+		<p>{m.leaderboard_note()}</p>
+		<Leaderboard members={group.members} />
+	{/if}
 
 	<button type="button" class="border" onclick={() => void leave(group.id, group.name)}>
 		{hosting ? m.group_delete() : m.group_leave()}

@@ -11,7 +11,7 @@ test.afterAll(() => {
 	relay.close();
 });
 
-test('a host lets someone into a group by pasted invite', async ({ browser }) => {
+test('a host lets someone in, and both see who is ahead', async ({ browser }) => {
 	test.setTimeout(90_000);
 	const alice = await person(browser, port, 'Alice', 'HND');
 	const bob = await person(browser, port, 'Bob', 'SIN');
@@ -31,4 +31,8 @@ test('a host lets someone into a group by pasted invite', async ({ browser }) =>
 	const members = bob.getByRole('listitem');
 	await expect(members.filter({ hasText: 'Bob' })).toBeVisible({ timeout: 30_000 });
 	await expect(members.filter({ hasText: 'Alice' })).toContainText('Host');
+
+	// One flight each, but Bob's to Singapore is the longer one.
+	const distance = bob.getByRole('table', { name: 'Distance' });
+	await expect(distance.getByRole('row').first()).toContainText(/Bob\s*Winner/);
 });

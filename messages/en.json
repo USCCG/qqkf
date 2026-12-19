@@ -157,5 +157,10 @@
 	"group_leave": "Leave group",
 	"confirm_group_delete": "Delete {name}?",
 	"confirm_group_leave": "Leave {name}? The host keeps your last totals until they remove you.",
-	"group_not_found": "This group does not exist."
+	"group_not_found": "This group does not exist.",
+	"metric_time": "Time in air",
+	"metric_airlines": "Airlines",
+	"winner": "Winner",
+	"leaderboard": "Leaderboard",
+	"leaderboard_note": "Private and upcoming flights do not count. Time in air counts only flights with both times."
 }
