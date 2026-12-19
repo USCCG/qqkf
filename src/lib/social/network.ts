@@ -7,6 +7,18 @@ export const networkSchema = v.object({
 });
 export type Network = v.InferOutput<typeof networkSchema>;
 
+/**
+ * Public relays that each carried a pairing in every one of four tries (December 2026), from
+ * different operators. They are run by volunteers, so this can change at any time.
+ */
+export const recommendedRelays = [
+	'wss://nos.lol',
+	'wss://relay.primal.net',
+	'wss://relay.ditto.pub',
+	'wss://offchain.pub',
+	'wss://nostr.mom'
+] as const;
+
 const key = 'network';
 
 export function loadNetwork(): Network {

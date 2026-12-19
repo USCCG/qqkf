@@ -129,5 +129,9 @@
 	"export_csv": "Export as CSV",
 	"export_failed": "The export failed.",
 	"first_flight": "Add your first flight",
-	"network_relays_help": "One per line. Empty uses public relays."
+	"network_relays_help": "One per line. Empty uses public relays.",
+	"relays_recommended": "Recommended public relays",
+	"relays_recommended_help": "You and your friend need at least one relay in common, so use the same list. Relay operators can see your IP address, not your flights.",
+	"relays_use": "Use these relays",
+	"relays_filled": "Filled in below. Press Save to keep them."
 }

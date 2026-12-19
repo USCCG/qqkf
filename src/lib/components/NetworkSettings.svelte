@@ -1,7 +1,7 @@
 <script lang="ts">
 	import TextField from '#lib/components/TextField.svelte';
 	import { m } from '#lib/paraglide/messages.js';
-	import { loadNetwork, saveNetwork } from '#lib/social/network.ts';
+	import { loadNetwork, recommendedRelays, saveNetwork } from '#lib/social/network.ts';
 	import { fromFields, toFields } from '#lib/social/network-form.ts';
 
 	const fields = $state(toFields(loadNetwork()));
@@ -16,6 +16,25 @@
 </script>
 
 <h2>{m.network()}</h2>
+<article class="border round">
+	<h3>{m.relays_recommended()}</h3>
+	<p>{m.relays_recommended_help()}</p>
+	<ul>
+		{#each recommendedRelays as url (url)}
+			<li><code>{url}</code></li>
+		{/each}
+	</ul>
+	<button
+		type="button"
+		class="border"
+		onclick={() => {
+			fields.relays = recommendedRelays.join('\n');
+			status = m.relays_filled();
+		}}
+	>
+		{m.relays_use()}
+	</button>
+</article>
 <form onsubmit={save}>
 	<div class="field textarea label border">
 		<textarea id="relays" placeholder=" " bind:value={fields.relays}></textarea>

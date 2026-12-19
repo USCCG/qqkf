@@ -67,7 +67,7 @@ test('exports a file that can be imported elsewhere', async ({ page, browser }) 
 	await other.getByLabel('Import from file').setInputFiles(file);
 	await expect(other.getByRole('status')).toHaveText('Records updated: 1');
 	await other.getByRole('link', { name: 'Home' }).click();
-	await expect(other.getByRole('listitem')).toContainText('LHR → HND');
+	await expect(other.getByRole('listitem').filter({ hasText: 'LHR → HND' })).toBeVisible();
 });
 
 test('keeps network settings', async ({ page }) => {
@@ -76,4 +76,12 @@ test('keeps network settings', async ({ page }) => {
 	await page.getByRole('button', { name: 'Save' }).click();
 	await page.reload();
 	await expect(page.getByLabel('Nostr relays')).toHaveValue('wss://relay.example');
+});
+
+test('fills in the recommended relays', async ({ page }) => {
+	await page.goto('/settings');
+	await page.getByRole('button', { name: 'Use these relays' }).click();
+	await page.getByRole('button', { name: 'Save' }).click();
+	await page.reload();
+	await expect(page.getByLabel('Nostr relays')).toHaveValue(/wss:\/\/nos\.lol\n/);
 });
