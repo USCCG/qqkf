@@ -1,5 +1,6 @@
 <script lang="ts">
 	import FlightForm from '#lib/components/FlightForm.svelte';
+	import ScanCamera from '#lib/components/ScanCamera.svelte';
 	import ScanImage from '#lib/components/ScanImage.svelte';
 	import type { FlightDraft } from '#lib/domain/flight.ts';
 	import type { FlightFields } from '#lib/domain/form.ts';
@@ -30,6 +31,7 @@
 {#if saved > 0}
 	<p role="status">{m.flight_saved()}</p>
 {/if}
+<ScanCamera onscan={scanned} />
 <ScanImage onscan={scanned} />
 {#if pending.length > 0}
 	<p>{m.scan_check({ count: pending.length })}</p>

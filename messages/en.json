@@ -50,5 +50,9 @@
 	"scanning": "Reading the picture…",
 	"scan_nothing": "No boarding pass barcode was found in this picture.",
 	"scan_failed": "The picture could not be read.",
-	"scan_check": "Check and save. Flights left from this boarding pass: {count}"
+	"scan_check": "Check and save. Flights left from this boarding pass: {count}",
+	"scan_camera": "Scan with the camera",
+	"camera_stop": "Stop camera",
+	"camera_view": "Camera view",
+	"camera_failed": "The camera could not be used. Check the permission, or scan a picture instead."
 }
