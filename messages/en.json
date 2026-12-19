@@ -83,5 +83,12 @@
 	"remove_friend": "Remove",
 	"online_note": "Flights are exchanged only while you and your friend both have this app open.",
 	"friend_no_flights": "No flights received yet.",
-	"friend_not_found": "This friend does not exist."
+	"friend_not_found": "This friend does not exist.",
+	"network": "Connecting to friends",
+	"network_relays": "Nostr relays, one per line (empty: public defaults)",
+	"turn_url": "TURN server (only if connecting fails)",
+	"turn_user": "TURN user name",
+	"turn_password": "TURN password",
+	"network_saved": "Saved. Reload the app to use it.",
+	"network_invalid": "Relays start with wss:// and TURN servers with turn:."
 }

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import NetworkSettings from '#lib/components/NetworkSettings.svelte';
 	import { parseBackup, serializeBackup } from '#lib/domain/backup.ts';
 	import { today } from '#lib/domain/logbook.ts';
 	import { download } from '#lib/download.ts';
@@ -37,3 +38,4 @@
 	/>
 </label>
 <p role="status">{status}</p>
+<NetworkSettings />

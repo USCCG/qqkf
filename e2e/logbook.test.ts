@@ -63,3 +63,11 @@ test('exports a file that can be imported elsewhere', async ({ page, browser }) 
 	await other.getByRole('link', { name: 'Home' }).click();
 	await expect(other.getByRole('listitem')).toContainText('LHR → HND');
 });
+
+test('keeps network settings', async ({ page }) => {
+	await page.goto('/settings');
+	await page.getByLabel('Nostr relays').fill('wss://relay.example');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await page.reload();
+	await expect(page.getByLabel('Nostr relays')).toHaveValue('wss://relay.example');
+});
