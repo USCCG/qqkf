@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest';
+import { parseAirports } from './airports.ts';
+import type { Flight } from './flight.ts';
+import { computeScores, type Scores, winners } from './scores.ts';
+
+const airports = parseAirports([
+	['LHR', '', '', 'GB', 51.4706, -0.4619, 'Europe/London', '', ''],
+	['JFK', '', '', 'US', 40.6398, -73.7789, 'America/New_York', '', '']
+]);
+const flight: Flight = {
+	id: '',
+	updatedAt: 0,
+	date: '2026-03-02',
+	from: 'LHR',
+	to: 'JFK',
+	airline: 'BA',
+	visibility: 'friends',
+	source: 'manual'
+};
+
+describe('computeScores', () => {
+	const flights: Flight[] = [
+		flight,
+		{ ...flight, date: '2025-03-02' },
+		{ ...flight, date: '2026-12-01' },
+		{ ...flight, visibility: 'private' }
+	];
+
+	it('counts flown, non-private flights of the period', () => {
+		const scores = computeScores(flights, airports, '2026', '2026-06-01');
+		expect(scores).toMatchObject({ flights: 1, airports: 2, countries: 2, airlines: 1 });
+		expect(computeScores(flights, airports, 'all', '2026-06-01').flights).toBe(2);
+	});
+});
+
+describe('winners', () => {
+	const zero: Scores = {
+		flights: 0,
+		distanceKm: 0,
+		minutes: 0,
+		airports: 0,
+		countries: 0,
+		airlines: 0
+	};
+	const member = (userId: string, flights: number): { userId: string; scores: Scores } => ({
+		userId,
+		scores: { ...zero, flights }
+	});
+
+	it('names everyone with the highest total', () => {
+		const members = [member('a', 3), member('b', 5), member('c', 5)];
+		expect(winners(members, 'flights')).toEqual(['b', 'c']);
+	});
+
+	it('names nobody without competition or without anything to compare', () => {
+		expect(winners([member('a', 3)], 'flights')).toEqual([]);
+		expect(winners([member('a', 0), member('b', 0)], 'flights')).toEqual([]);
+	});
+});
