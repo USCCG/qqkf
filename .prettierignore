@@ -1,6 +1,7 @@
 pnpm-lock.yaml
 build/
 test-results/
+static/data/
 .svelte-kit/
 src/lib/paraglide/
 project.inlang/cache/

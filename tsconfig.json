@@ -13,6 +13,7 @@
 	},
 	"include": [
 		"src",
+		"scripts",
 		"vite.config.ts",
 		"eslint.config.ts",
 		".size-limit.ts",
