@@ -10,6 +10,7 @@
 	// MapLibre is large, so only load this component with `await import()`.
 	import type { FeatureCollection } from 'geojson';
 	import { CircleLayer, GeoJSONSource, LineLayer, MapLibre, Projection } from 'svelte-maplibre-gl';
+	import { withoutBoundaries } from '#lib/map-style.ts';
 
 	interface Props {
 		/** Each set of routes is drawn in its own colour. */
@@ -33,6 +34,7 @@
 <MapLibre
 	class="route-map"
 	style="https://tiles.openfreemap.org/styles/positron"
+	transformStyle={(_previous, next) => withoutBoundaries(next)}
 	center={center()}
 	zoom={1.5}
 	autoloadGlobalCss={false}
