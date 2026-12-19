@@ -67,6 +67,7 @@
 		"dexie": "^4.4.7",
 		"papaparse": "^5.7.2",
 		"temporal-polyfill": "^1.0.9",
+		"trystero": "^0.27.0",
 		"valibot": "^1.6.0",
 		"zxing-wasm": "^3.1.9"
 	}
