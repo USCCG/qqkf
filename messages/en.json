@@ -45,7 +45,7 @@
 	"export_file": "Export to file",
 	"import_file": "Import from file",
 	"imported": "Records updated: {count}",
-	"import_failed": "This file is not a valid backup. Nothing was imported.",
+	"import_failed": "Nothing was imported: not a valid backup, or wrong passphrase.",
 	"scan_image": "Scan a boarding pass picture",
 	"scanning": "Reading the picture…",
 	"scan_nothing": "No boarding pass barcode was found in this picture.",
@@ -106,5 +106,7 @@
 	"map_friends": "Show friends’ routes",
 	"crossed_paths": "Crossed paths",
 	"same_flight": "{date}: same flight, {place}",
-	"same_airport": "{date}: both at {place}"
+	"same_airport": "{date}: both at {place}",
+	"passphrase": "Passphrase (empty: not encrypted)",
+	"passphrase_explain": "An encrypted backup cannot be recovered if you lose the passphrase."
 }

@@ -1,22 +1,22 @@
 <script lang="ts">
+	import { createBackup, restoreBackup } from '#lib/backup/logbook.ts';
 	import NetworkSettings from '#lib/components/NetworkSettings.svelte';
-	import { parseBackup, serializeBackup } from '#lib/domain/backup.ts';
 	import { today } from '#lib/domain/logbook.ts';
 	import { download } from '#lib/download.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { flights } from '#lib/store.ts';
 
 	let status = $state('');
+	let passphrase = $state('');
 
 	async function exportFile(): Promise<void> {
-		download(`flights-${today()}.json`, serializeBackup(await flights.records()));
+		download(`flights-${today()}.json`, await createBackup(passphrase));
 	}
 
 	async function importFile(input: HTMLInputElement): Promise<void> {
 		const file = input.files?.[0];
 		if (!file) return;
 		try {
-			const count = await flights.merge(parseBackup(await file.text()));
+			const count = await restoreBackup(await file.text(), passphrase);
 			status = m.imported({ count });
 		} catch {
 			status = m.import_failed();
@@ -28,6 +28,11 @@
 
 <h1>{m.settings()}</h1>
 <h2>{m.backup()}</h2>
+<label>
+	{m.passphrase()}
+	<input type="password" bind:value={passphrase} autocomplete="off" />
+</label>
+<p>{m.passphrase_explain()}</p>
 <button type="button" onclick={() => void exportFile()}>{m.export_file()}</button>
 <label>
 	{m.import_file()}

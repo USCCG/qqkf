@@ -53,6 +53,7 @@ test('exports a file that can be imported elsewhere', async ({ page, browser }) 
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(page.getByRole('status')).toHaveText('Flight saved.');
 	await page.getByRole('link', { name: 'Settings' }).click();
+	await page.getByLabel('Passphrase').fill('correct horse');
 	const download = page.waitForEvent('download');
 	await page.getByRole('button', { name: 'Export to file' }).click();
 	const file = await (await download).path();
@@ -60,6 +61,9 @@ test('exports a file that can be imported elsewhere', async ({ page, browser }) 
 	// A new context has its own, empty database.
 	const other = await (await browser.newContext()).newPage();
 	await other.goto('/settings');
+	await other.getByLabel('Import from file').setInputFiles(file);
+	await expect(other.getByRole('status').first()).toContainText('wrong passphrase');
+	await other.getByLabel('Passphrase').fill('correct horse');
 	await other.getByLabel('Import from file').setInputFiles(file);
 	await expect(other.getByRole('status')).toHaveText('Records updated: 1');
 	await other.getByRole('link', { name: 'Home' }).click();
