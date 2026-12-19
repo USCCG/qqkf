@@ -90,5 +90,8 @@
 	"turn_user": "TURN user name",
 	"turn_password": "TURN password",
 	"network_saved": "Saved. Reload the app to use it.",
-	"network_invalid": "Relays start with wss:// and TURN servers with turn:."
+	"network_invalid": "Relays start with wss:// and TURN servers with turn:.",
+	"map": "Map",
+	"map_failed": "The map could not be loaded.",
+	"map_online_note": "The background map needs a network connection."
 }
