@@ -85,8 +85,8 @@
 	"friend_no_flights": "No flights received yet.",
 	"friend_not_found": "This friend does not exist.",
 	"network": "Connecting to friends",
-	"network_relays": "Nostr relays, one per line (empty: public defaults)",
-	"turn_url": "TURN server (only if connecting fails)",
+	"network_relays": "Nostr relays",
+	"turn_url": "TURN server (optional)",
 	"turn_user": "TURN user name",
 	"turn_password": "TURN password",
 	"network_saved": "Saved. Reload the app to use it.",
@@ -128,5 +128,6 @@
 	"drive_sync": "Sync with Drive",
 	"export_csv": "Export as CSV",
 	"export_failed": "The export failed.",
-	"first_flight": "Add your first flight"
+	"first_flight": "Add your first flight",
+	"network_relays_help": "One per line. Empty uses public relays."
 }

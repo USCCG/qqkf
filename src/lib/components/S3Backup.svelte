@@ -8,6 +8,7 @@
 		saveS3Config
 	} from '#lib/backup/s3-config.ts';
 	import { syncBackup } from '#lib/backup/target.ts';
+	import TextField from '#lib/components/TextField.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 
 	let { passphrase }: { passphrase: string } = $props();
@@ -62,7 +63,7 @@
 <p>{m.s3_explain()}</p>
 <form onsubmit={sync} novalidate>
 	{#each inputs as [name, label, type] (name)}
-		<label>{label()} <input {type} bind:value={fields[name]} autocomplete="off" /></label>
+		<TextField label={label()} {type} bind:value={fields[name]} autocomplete="off" />
 	{/each}
 	<button type="submit" disabled={busy}>{m.sync_now()}</button>
 </form>

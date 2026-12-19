@@ -6,6 +6,7 @@
 	import { page } from '$app/state';
 	import FriendList from '#lib/components/FriendList.svelte';
 	import { live } from '#lib/live.ts';
+	import TextField from '#lib/components/TextField.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { createProfile, friendRequests, session, socialDb } from '#lib/social/client.ts';
 	import { decodeInvite, encodeInvite } from '#lib/social/invite.ts';
@@ -39,38 +40,53 @@
 <h1>{m.friends()}</h1>
 {#if $me === null}
 	<form onsubmit={saveName}>
-		<label>{m.your_name()} <input bind:value={name} maxlength="60" required /></label>
+		<TextField label={m.your_name()} bind:value={name} maxlength={60} required />
 		<button type="submit">{m.save()}</button>
 	</form>
 {:else if $me}
 	{#if incoming && incoming.userId !== $me.userId}
-		<h2>{m.add_friend({ name: incoming.name })}</h2>
-		<label><input type="checkbox" bind:checked={share} /> {m.share_my_flights()}</label>
-		<button type="button" onclick={() => void addIncoming()}>{m.add()}</button>
+		<article class="round secondary-container">
+			<h2>{m.add_friend({ name: incoming.name })}</h2>
+			<label class="checkbox">
+				<input type="checkbox" bind:checked={share} />
+				<span>{m.share_my_flights()}</span>
+			</label>
+			<nav>
+				<button type="button" onclick={() => void addIncoming()}>{m.add()}</button>
+			</nav>
+		</article>
 	{/if}
 
 	{#each $friendRequests as request (request.userId)}
-		<h2>{m.friend_request({ name: request.name })}</h2>
-		<label><input type="checkbox" bind:checked={share} /> {m.share_my_flights()}</label>
-		<button type="button" onclick={() => void session().then((s) => s.accept(request, share))}>
-			{m.accept()}
-		</button>
-		<button
-			type="button"
-			onclick={() => {
-				void session().then((s) => {
-					s.decline(request);
-				});
-			}}
-		>
-			{m.decline()}
-		</button>
+		<article class="round secondary-container">
+			<h2>{m.friend_request({ name: request.name })}</h2>
+			<label class="checkbox">
+				<input type="checkbox" bind:checked={share} />
+				<span>{m.share_my_flights()}</span>
+			</label>
+			<nav>
+				<button type="button" onclick={() => void session().then((s) => s.accept(request, share))}>
+					{m.accept()}
+				</button>
+				<button
+					type="button"
+					class="border"
+					onclick={() => {
+						void session().then((s) => {
+							s.decline(request);
+						});
+					}}
+				>
+					{m.decline()}
+				</button>
+			</nav>
+		</article>
 	{/each}
 
 	<button type="button" onclick={() => void invite($me.userId, $me.name)}>{m.invite()}</button>
 	{#if link}
 		<p>{m.invite_explain()}</p>
-		<label>{m.invite_link()} <input readonly value={link} /></label>
+		<TextField label={m.invite_link()} value={link} readonly />
 		<img src="data:image/svg+xml,{encodeURIComponent(renderSVG(link))}" alt={m.invite_qr()} />
 	{/if}
 
@@ -82,5 +98,9 @@
 	img {
 		display: block;
 		width: 16rem;
+		margin-block: 1rem;
+		/* A QR code needs a light surround to be read, also in dark mode. */
+		background: white;
+		padding: 0.5rem;
 	}
 </style>

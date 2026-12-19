@@ -1,4 +1,5 @@
 <script lang="ts">
+	import TextField from '#lib/components/TextField.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { loadNetwork, saveNetwork } from '#lib/social/network.ts';
 	import { fromFields, toFields } from '#lib/social/network-form.ts';
@@ -16,13 +17,19 @@
 
 <h2>{m.network()}</h2>
 <form onsubmit={save}>
-	<label>{m.network_relays()} <textarea bind:value={fields.relays}></textarea></label>
-	<label>{m.turn_url()} <input bind:value={fields.turnUrl} /></label>
-	<label>{m.turn_user()} <input bind:value={fields.turnUser} autocomplete="off" /></label>
-	<label>
-		{m.turn_password()}
-		<input type="password" bind:value={fields.turnPassword} autocomplete="off" />
-	</label>
+	<div class="field textarea label border">
+		<textarea id="relays" placeholder=" " bind:value={fields.relays}></textarea>
+		<label for="relays">{m.network_relays()}</label>
+		<span class="helper">{m.network_relays_help()}</span>
+	</div>
+	<TextField label={m.turn_url()} bind:value={fields.turnUrl} />
+	<TextField label={m.turn_user()} bind:value={fields.turnUser} autocomplete="off" />
+	<TextField
+		label={m.turn_password()}
+		type="password"
+		bind:value={fields.turnPassword}
+		autocomplete="off"
+	/>
 	<button type="submit">{m.save()}</button>
 </form>
 <p aria-live="polite">{status}</p>
