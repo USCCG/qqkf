@@ -12,7 +12,7 @@ test('adds a flight by searching for airports', async ({ page }) => {
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(page.getByRole('status')).toHaveText('Flight saved.');
 
-	await page.getByRole('link', { name: 'Home' }).click();
+	await page.getByRole('link', { name: 'Logbook' }).click();
 	await expect(page.getByRole('listitem')).toContainText('LHR → HND');
 	await page.getByRole('link', { name: 'Stats' }).click();
 	await expect(page.getByRole('row', { name: /United Kingdom/ })).toBeVisible();
@@ -24,7 +24,7 @@ test('edits and deletes a flight', async ({ page }) => {
 	await page.getByLabel('From').fill('LHR');
 	await page.getByLabel('To').fill('HND');
 	await page.getByRole('button', { name: 'Save' }).click();
-	await page.getByRole('link', { name: 'Home' }).click();
+	await page.getByRole('link', { name: 'Logbook' }).click();
 	await page.getByRole('link', { name: /LHR/ }).click();
 
 	await page.getByRole('button', { name: 'Edit' }).click();
@@ -66,7 +66,7 @@ test('exports a file that can be imported elsewhere', async ({ page, browser }) 
 	await other.getByLabel('Passphrase').fill('correct horse');
 	await other.getByLabel('Import from file').setInputFiles(file);
 	await expect(other.getByRole('status')).toHaveText('Records updated: 1');
-	await other.getByRole('link', { name: 'Home' }).click();
+	await other.getByRole('link', { name: 'Logbook' }).click();
 	await expect(other.getByRole('listitem').filter({ hasText: 'LHR → HND' })).toBeVisible();
 });
 

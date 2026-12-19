@@ -5,7 +5,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 
 	const links: { href: string; label: () => string; icon: IconName }[] = [
-		{ href: resolve('/'), label: m.nav_home, icon: 'home' },
+		{ href: resolve('/'), label: m.logbook, icon: 'book' },
 		{ href: resolve('/add'), label: m.add_flight, icon: 'add' },
 		{ href: resolve('/map'), label: m.map, icon: 'map' },
 		{ href: resolve('/stats'), label: m.stats, icon: 'chart' },

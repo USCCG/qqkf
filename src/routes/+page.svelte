@@ -8,7 +8,7 @@
 	const split = $derived($logbook && splitByDate($logbook));
 </script>
 
-<h1>{m.app_name()}</h1>
+<h1>{m.logbook()}</h1>
 {#if split}
 	{#if split.upcoming.length + split.past.length === 0}
 		<article class="border round center-align large-padding">
