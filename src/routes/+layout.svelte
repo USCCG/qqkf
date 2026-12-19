@@ -30,6 +30,7 @@
 	<a href={resolve('/')}>{m.nav_home()}</a>
 	<a href={resolve('/add')}>{m.add_flight()}</a>
 	<a href={resolve('/map')}>{m.map()}</a>
+	<a href={resolve('/stats')}>{m.stats()}</a>
 	<a href={resolve('/friends')}>{m.friends()}</a>
 	<a href={resolve('/settings')}>{m.settings()}</a>
 </nav>

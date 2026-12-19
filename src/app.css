@@ -13,6 +13,7 @@ body {
 nav {
 	display: flex;
 	gap: 1rem;
+	flex-wrap: wrap;
 }
 
 form label {

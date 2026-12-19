@@ -93,5 +93,14 @@
 	"network_invalid": "Relays start with wss:// and TURN servers with turn:.",
 	"map": "Map",
 	"map_failed": "The map could not be loaded.",
-	"map_online_note": "The background map needs a network connection."
+	"map_online_note": "The background map needs a network connection.",
+	"stats": "Stats",
+	"stats_failed": "Stats need the airport list, which could not be loaded.",
+	"stats_flights": "Flights",
+	"stats_distance": "Distance",
+	"kilometres": "{km} km",
+	"stats_timed": "from flights with both times: {count}",
+	"stats_years": "Years",
+	"stats_airports": "Airports",
+	"stats_countries": "Countries"
 }

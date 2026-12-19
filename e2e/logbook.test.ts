@@ -14,6 +14,8 @@ test('adds a flight by searching for airports', async ({ page }) => {
 
 	await page.getByRole('link', { name: 'Home' }).click();
 	await expect(page.getByRole('listitem')).toContainText('LHR → HND');
+	await page.getByRole('link', { name: 'Stats' }).click();
+	await expect(page.getByRole('row', { name: /United Kingdom/ })).toBeVisible();
 });
 
 test('edits and deletes a flight', async ({ page }) => {
