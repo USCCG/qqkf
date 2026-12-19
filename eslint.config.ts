@@ -24,6 +24,8 @@ export default defineConfig(
 			}
 		},
 		rules: {
+			// Allows `const { omitted, ...rest } = object`.
+			'@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true }],
 			// TypeScript already reports undefined names, and more accurately.
 			'no-undef': 'off',
 			'@typescript-eslint/no-explicit-any': 'error',
