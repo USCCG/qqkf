@@ -165,5 +165,7 @@
 	"leaderboard_note": "Private and upcoming flights do not count. Time in air counts only flights with both times.",
 	"taunt": "Your trash talk",
 	"taunt_post": "Post",
-	"taunt_quote": "“{text}” — {name}"
+	"taunt_quote": "“{text}” — {name}",
+	"prize_iron_butt": "King of Iron Butt",
+	"prize_iron_butt_about": "Most economy flights of {km} km or more. Only flights with the cabin filled in count."
 }

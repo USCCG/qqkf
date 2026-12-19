@@ -88,6 +88,12 @@ a function from the member's flights to a number, highest wins. Add the entry an
 `messages/en.json`; nothing else changes. Each member computes their own totals, so a new prize
 appears for those whose app (and whose host's app) has it.
 
+Rules for single flights can be combined, as in the King of Iron Butt:
+
+```ts
+score: countWhere(inCabin('economy'), atLeastKm(3700));
+```
+
 ## Data
 
 Airports: [OurAirports](https://ourairports.com/data/) (public domain). Airlines and routes:

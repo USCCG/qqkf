@@ -1,6 +1,7 @@
 import { m } from '../paraglide/messages.js';
+import { getLocale } from '../paraglide/runtime.js';
 import type { Airport } from './airports.ts';
-import type { Flight } from './flight.ts';
+import type { Cabin, Flight } from './flight.ts';
 
 // Everything a group competes for. To add a prize, add it to `prizes` below and its texts to
 // messages/en.json; scoring, sharing, ranking and trash talk follow from the list.
@@ -28,6 +29,31 @@ export interface Prize {
 	score: (legs: readonly Leg[]) => number;
 }
 
+/** A test for a single flight, to be combined in `countWhere`. */
+export type Rule = (leg: Leg) => boolean;
+
+export const inCabin =
+	(cabin: Cabin): Rule =>
+	(leg) =>
+		leg.flight.cabin === cabin;
+
+export const atLeastKm =
+	(km: number): Rule =>
+	(leg) =>
+		leg.km >= km;
+
+/** How many flights pass every rule. */
+export const countWhere =
+	(...rules: Rule[]): Prize['score'] =>
+	(legs) =>
+		legs.filter((leg) => rules.every((rule) => rule(leg))).length;
+
+/**
+ * Takes in US coast-to-coast (New York to San Francisco is about 4,150 km, to Los Angeles about
+ * 3,980 km) and nearly every transatlantic and transpacific route.
+ */
+const longHaulKm = 3700;
+
 const sum =
 	(pick: (leg: Leg) => number): Prize['score'] =>
 	(legs) =>
@@ -53,5 +79,12 @@ export const prizes: readonly Prize[] = [
 		title: m.stats_countries,
 		score: distinct((leg) => [leg.from?.country, leg.to?.country])
 	},
-	{ id: 'airlines', title: m.metric_airlines, score: distinct((leg) => [leg.flight.airline]) }
+	{ id: 'airlines', title: m.metric_airlines, score: distinct((leg) => [leg.flight.airline]) },
+	{
+		id: 'ironButt',
+		title: m.prize_iron_butt,
+		about: () =>
+			m.prize_iron_butt_about({ km: new Intl.NumberFormat(getLocale()).format(longHaulKm) }),
+		score: countWhere(inCabin('economy'), atLeastKm(longHaulKm))
+	}
 ];

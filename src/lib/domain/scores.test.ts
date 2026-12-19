@@ -34,6 +34,18 @@ describe('computeScores', () => {
 	});
 });
 
+describe('King of Iron Butt', () => {
+	const butt = (flights: Flight[]): number | undefined =>
+		computeScores(flights, airports, 'all', '2026-06-01')['ironButt'];
+
+	it('counts only long flights in economy', () => {
+		const long: Flight = { ...flight, cabin: 'economy' };
+		expect(butt([long, long, { ...flight, cabin: 'business' }, flight])).toBe(2);
+		// A flight to an unknown airport has no known length.
+		expect(butt([{ ...long, to: 'XXX' }])).toBe(0);
+	});
+});
+
 describe('winners', () => {
 	const member = (userId: string, flights: number): { userId: string; scores: Scores } => ({
 		userId,
