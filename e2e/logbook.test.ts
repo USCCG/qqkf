@@ -27,12 +27,16 @@ test('edits and deletes a flight', async ({ page }) => {
 
 	await page.getByRole('button', { name: 'Edit' }).click();
 	await page.getByLabel('Seat').fill('12a');
+	await page.getByLabel('Departure time').fill('09:00');
+	await page.getByLabel('Arrival time').fill('06:00');
 	await page.getByRole('button', { name: 'Save' }).click();
 	// The details come back only once the change is stored.
 	await expect(page.getByRole('definition').filter({ hasText: '12A' })).toBeVisible();
 	// A reload also checks that the deep link and the database both work.
 	await page.reload();
 	await expect(page.getByRole('definition').filter({ hasText: '12A' })).toBeVisible();
+
+	await expect(page.getByRole('definition').filter({ hasText: '12 h 0 min' })).toBeVisible();
 
 	page.on('dialog', (dialog) => void dialog.accept());
 	await page.getByRole('button', { name: 'Delete' }).click();

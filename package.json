@@ -64,6 +64,7 @@
 	"dependencies": {
 		"bits-ui": "^2.24.1",
 		"dexie": "^4.4.7",
+		"temporal-polyfill": "^1.0.9",
 		"valibot": "^1.6.0"
 	}
 }
