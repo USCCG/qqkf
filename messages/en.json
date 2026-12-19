@@ -121,5 +121,9 @@
 	"sync_now": "Sync now",
 	"sync_busy": "Syncing…",
 	"sync_done": "Synced. Records received: {count}",
-	"sync_failed": "Sync failed. Check the settings, the passphrase and the network. Nothing was overwritten."
+	"sync_failed": "Sync failed. Check the settings, the passphrase and the network. Nothing was overwritten.",
+	"drive_title": "Google Drive",
+	"drive_explain": "Stores one encrypted file in a hidden folder that only this app can see. Connecting loads Google’s sign-in script.",
+	"drive_connect": "Connect Google Drive",
+	"drive_sync": "Sync with Drive"
 }

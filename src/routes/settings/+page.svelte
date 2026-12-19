@@ -1,11 +1,14 @@
 <script lang="ts">
 	import { createBackup, restoreBackup } from '#lib/backup/logbook.ts';
 	import S3Backup from '#lib/components/S3Backup.svelte';
+	import DriveBackup from '#lib/components/DriveBackup.svelte';
 	import NetworkSettings from '#lib/components/NetworkSettings.svelte';
 	import { today } from '#lib/domain/logbook.ts';
 	import { download } from '#lib/download.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
+	// Set at build time by whoever hosts the app; without it Drive is not offered.
+	const driveClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 	let status = $state('');
 	let passphrase = $state('');
 
@@ -45,4 +48,7 @@
 </label>
 <p role="status">{status}</p>
 <S3Backup {passphrase} />
+{#if driveClientId}
+	<DriveBackup clientId={driveClientId} {passphrase} />
+{/if}
 <NetworkSettings />
