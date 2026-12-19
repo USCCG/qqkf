@@ -125,5 +125,7 @@
 	"drive_title": "Google Drive",
 	"drive_explain": "Stores one encrypted file in a hidden folder that only this app can see. Connecting loads Google’s sign-in script.",
 	"drive_connect": "Connect Google Drive",
-	"drive_sync": "Sync with Drive"
+	"drive_sync": "Sync with Drive",
+	"export_csv": "Export as CSV",
+	"export_failed": "The export failed."
 }

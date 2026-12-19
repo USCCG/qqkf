@@ -1,10 +1,13 @@
 <script lang="ts">
+	import { loadAirports } from '#lib/airports.ts';
 	import { createBackup, restoreBackup } from '#lib/backup/logbook.ts';
 	import S3Backup from '#lib/components/S3Backup.svelte';
 	import DriveBackup from '#lib/components/DriveBackup.svelte';
 	import NetworkSettings from '#lib/components/NetworkSettings.svelte';
 	import { today } from '#lib/domain/logbook.ts';
 	import { download } from '#lib/download.ts';
+	import { flights } from '#lib/store.ts';
+	import { toCsv } from '#lib/import/csv-export.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	// Set at build time by whoever hosts the app; without it Drive is not offered.
@@ -14,6 +17,15 @@
 
 	async function exportFile(): Promise<void> {
 		download(`flights-${today()}.json`, await createBackup(passphrase));
+	}
+
+	async function exportCsv(): Promise<void> {
+		try {
+			const text = toCsv(await flights.list(), await loadAirports());
+			download(`flights-${today()}.csv`, text, 'text/csv');
+		} catch {
+			status = m.export_failed();
+		}
 	}
 
 	async function importFile(input: HTMLInputElement): Promise<void> {
@@ -38,6 +50,7 @@
 </label>
 <p>{m.passphrase_explain()}</p>
 <button type="button" onclick={() => void exportFile()}>{m.export_file()}</button>
+<button type="button" onclick={() => void exportCsv()}>{m.export_csv()}</button>
 <label>
 	{m.import_file()}
 	<input
