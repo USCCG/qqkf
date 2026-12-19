@@ -22,7 +22,8 @@ Nothing is live: there are no delays, gates or positions.
 - Storage keys and the TURN password are kept unencrypted in your browser.
 - Browsers can delete site data. Keep a backup.
 
-One member hosts a group. It only moves while the host has the app open, and totals are self-reported.
+One member hosts a group. It only moves while the host has the app open, totals are self-reported,
+and leaving a group does not erase your totals from the host: ask them to remove you.
 
 Friends do not need to use the same website: one can run the app locally and the other elsewhere.
 Paste the invite link into the Friends page. Both still need a relay in common, and the app must be

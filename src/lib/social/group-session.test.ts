@@ -69,6 +69,15 @@ describe('GroupSession', () => {
 		expect(await board(host, id)).toEqual(expected);
 	});
 
+	it('drops a removed member, and a group that is left', async () => {
+		const { host, guest, id } = await group();
+		await host.session.accept(await request(host));
+		await host.session.removeMember(id, 'guest');
+		expect(await board(host, id)).toEqual([['host', 3]]);
+		await guest.session.leave(id);
+		expect(await guest.db.groups.count()).toBe(0);
+	});
+
 	it('takes standings only from the host', async () => {
 		const { hub, host, guest, id } = await group();
 		await host.session.accept(await request(host));

@@ -152,5 +152,10 @@
 	"group_updated": "Standings from {time}",
 	"group_invite": "Invite to group",
 	"group_invite_explain": "Send this link to the people you want in the group. They can paste it into their Friends page. Accept them while you both have the app open.",
+	"remove_member": "Remove {name}",
+	"group_delete": "Delete group",
+	"group_leave": "Leave group",
+	"confirm_group_delete": "Delete {name}?",
+	"confirm_group_leave": "Leave {name}? The host keeps your last totals until they remove you.",
 	"group_not_found": "This group does not exist."
 }

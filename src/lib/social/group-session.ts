@@ -66,6 +66,21 @@ export class GroupSession {
 		this.onRequests([...this.#requests.values()]);
 	}
 
+	async removeMember(groupId: string, userId: string): Promise<void> {
+		await this.#serially(async () => {
+			const group = await this.db.groups.get(groupId);
+			const members = group?.members.filter((member) => member.userId !== userId);
+			if (members) await this.db.groups.update(groupId, { members });
+		});
+		await this.refresh();
+	}
+
+	/** Forgets a group on this device. */
+	async leave(groupId: string): Promise<void> {
+		await this.db.groups.delete(groupId);
+		await this.refresh();
+	}
+
 	/** Matches the open rooms to the database, then brings connected peers up to date. */
 	refresh(): Promise<void> {
 		return this.#serially(async () => {

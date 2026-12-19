@@ -1,16 +1,26 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import GroupInviteLink from '#lib/components/GroupInviteLink.svelte';
 	import JoinRequests from '#lib/components/JoinRequests.svelte';
 	import { formatTime } from '#lib/format.ts';
 	import { live } from '#lib/live.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { socialDb } from '#lib/social/client.ts';
+	import { groups, socialDb } from '#lib/social/client.ts';
 
 	const me = live(() => socialDb.profile.get('me'));
 	const all = live(() => socialDb.groups.toArray());
 	const group = $derived($all?.find((g) => g.id === page.params.id));
 	const hosting = $derived(group !== undefined && group.hostId === $me?.userId);
+
+	async function leave(id: string, name: string): Promise<void> {
+		if (!confirm(hosting ? m.confirm_group_delete({ name }) : m.confirm_group_leave({ name }))) {
+			return;
+		}
+		await goto(resolve('/friends'));
+		await (await groups()).leave(id);
+	}
 </script>
 
 {#if group}
@@ -33,10 +43,23 @@
 				<span class="max">{member.name}</span>
 				{#if member.userId === group.hostId}
 					<span class="chip">{m.group_host()}</span>
+				{:else if hosting}
+					<button
+						type="button"
+						class="border"
+						aria-label={m.remove_member({ name: member.name })}
+						onclick={() => void groups().then((s) => s.removeMember(group.id, member.userId))}
+					>
+						{m.remove_friend()}
+					</button>
 				{/if}
 			</li>
 		{/each}
 	</ul>
+
+	<button type="button" class="border" onclick={() => void leave(group.id, group.name)}>
+		{hosting ? m.group_delete() : m.group_leave()}
+	</button>
 {:else if $all}
 	<p>{m.group_not_found()}</p>
 {/if}
