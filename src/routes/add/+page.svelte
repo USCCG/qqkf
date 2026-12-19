@@ -34,6 +34,7 @@
 {/if}
 <ScanCamera onscan={scanned} />
 <ScanImage onscan={scanned} />
+<div class="space"></div>
 {#if pending.length > 0}
 	<p>{m.scan_check({ count: pending.length })}</p>
 {/if}

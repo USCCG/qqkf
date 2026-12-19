@@ -55,7 +55,7 @@
 
 {#if stream}
 	<video bind:this={video} playsinline muted aria-label={m.camera_view()}></video>
-	<button type="button" onclick={stop}>{m.camera_stop()}</button>
+	<button type="button" class="border" onclick={stop}>{m.camera_stop()}</button>
 {:else}
 	<button type="button" onclick={() => void start()}>{m.scan_camera()}</button>
 {/if}

@@ -23,8 +23,8 @@
 	}
 </script>
 
-<label>
-	{m.scan_image()}
+<label class="button border">
+	<span>{m.scan_image()}</span>
 	<input type="file" accept="image/*" onchange={(event) => void scan(event.currentTarget)} />
 </label>
 <p aria-live="polite">{status}</p>

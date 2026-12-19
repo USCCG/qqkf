@@ -28,7 +28,7 @@ nav.bottom > a {
 	letter-spacing: normal;
 }
 
-form label {
+form label:not(.field *, .checkbox, .button) {
 	display: block;
 	margin-block: 0.5rem;
 }
@@ -45,13 +45,17 @@ textarea:not(.field *) {
 }
 
 /* BeerCSS hides these until they are wrapped in one of its fields. */
-:not(.field) > input:is([type='date'], [type='time'], [type='file']) {
+:not(.field, .button) > input:is([type='date'], [type='time'], [type='file']) {
 	opacity: 1;
 	position: static;
 	inline-size: auto;
 	block-size: auto;
 }
 
-[aria-invalid='true'] {
+[aria-invalid='true']:not(.field > *) {
 	outline: 2px solid var(--error);
+}
+
+.error-text {
+	color: var(--error);
 }

@@ -30,8 +30,8 @@
 	}
 </script>
 
-<label>
-	{m.csv_choose()}
+<label class="button border">
+	<span>{m.csv_choose()}</span>
 	<input type="file" accept=".csv,text/csv" onchange={(e) => void choose(e.currentTarget)} />
 </label>
 {#if preview}

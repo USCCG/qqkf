@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import AirportField from '#lib/components/AirportField.svelte';
 	import RouteLookup from '#lib/components/RouteLookup.svelte';
+	import TextField from '#lib/components/TextField.svelte';
 	import { cabinNames } from '#lib/cabins.ts';
 	import { loadAirports } from '#lib/airports.ts';
 	import type { Airports } from '#lib/domain/airports.ts';
@@ -24,8 +25,8 @@
 	let airportsFailed = $state(false);
 	let saving = $state(false);
 
-	type TextField = Exclude<FieldName, 'from' | 'to' | 'cabin' | 'note' | 'visibility' | 'source'>;
-	const inputs: { name: TextField; label: () => string; type?: 'date' | 'time' }[] = [
+	type TextName = Exclude<FieldName, 'from' | 'to' | 'cabin' | 'note' | 'visibility' | 'source'>;
+	const inputs: { name: TextName; label: () => string; type?: 'date' | 'time' }[] = [
 		{ name: 'date', label: m.field_date, type: 'date' },
 		{ name: 'flightNumber', label: m.field_flight_number },
 		{ name: 'departureTime', label: m.field_departure_time, type: 'time' },
@@ -60,56 +61,64 @@
 </script>
 
 <form onsubmit={submit} novalidate>
-	<AirportField
-		label={m.field_from()}
-		bind:value={fields.from}
-		{airports}
-		invalid={invalid.has('from')}
-	/>
-	<AirportField
-		label={m.field_to()}
-		bind:value={fields.to}
-		{airports}
-		invalid={invalid.has('to')}
-	/>
+	<div class="grid">
+		<div class="s12 m6">
+			<AirportField
+				label={m.field_from()}
+				bind:value={fields.from}
+				{airports}
+				invalid={invalid.has('from')}
+			/>
+		</div>
+		<div class="s12 m6">
+			<AirportField
+				label={m.field_to()}
+				bind:value={fields.to}
+				{airports}
+				invalid={invalid.has('to')}
+			/>
+		</div>
+	</div>
 	{#if airportsFailed}
 		<p role="status">{m.airports_unavailable()}</p>
 	{/if}
 
-	{#each inputs as input (input.name)}
-		<label>
-			{input.label()}
-			<input
-				type={input.type ?? 'text'}
-				bind:value={fields[input.name]}
-				aria-invalid={invalid.has(input.name)}
-			/>
-		</label>
-		{#if input.name === 'flightNumber'}
-			<RouteLookup
-				flightNumber={fields.flightNumber}
-				{airports}
-				onfound={(route) => {
-					Object.assign(fields, route);
-				}}
-			/>
-		{/if}
-	{/each}
+	<div class="grid">
+		{#each inputs as input (input.name)}
+			<div class="s12 m6">
+				<TextField
+					label={input.label()}
+					type={input.type ?? 'text'}
+					bind:value={fields[input.name]}
+					invalid={invalid.has(input.name)}
+				/>
+				{#if input.name === 'flightNumber'}
+					<RouteLookup
+						flightNumber={fields.flightNumber}
+						{airports}
+						onfound={(route) => {
+							Object.assign(fields, route);
+						}}
+					/>
+				{/if}
+			</div>
+		{/each}
+	</div>
 
-	<label>
-		{m.field_cabin()}
-		<select bind:value={fields.cabin}>
+	<div class="field label suffix border">
+		<select id="cabin" bind:value={fields.cabin}>
 			<option value="">{m.cabin_unspecified()}</option>
 			{#each cabins as cabin (cabin)}
 				<option value={cabin}>{cabinNames[cabin]()}</option>
 			{/each}
 		</select>
-	</label>
-	<label>
-		{m.field_note()}
-		<textarea bind:value={fields.note} aria-invalid={invalid.has('note')}></textarea>
-	</label>
-	<label>
+		<label for="cabin">{m.field_cabin()}</label>
+	</div>
+	<div class={['field textarea label border', { invalid: invalid.has('note') }]}>
+		<textarea id="note" bind:value={fields.note} aria-invalid={invalid.has('note')}></textarea>
+		<label for="note">{m.field_note()}</label>
+	</div>
+	<label class="checkbox">
 		<input
 			type="checkbox"
 			checked={fields.visibility === 'private'}
@@ -117,11 +126,13 @@
 				fields.visibility = event.currentTarget.checked ? 'private' : 'friends';
 			}}
 		/>
-		{m.field_private()}
+		<span>{m.field_private()}</span>
 	</label>
 
 	{#if invalid.size > 0}
-		<p role="alert">{m.form_invalid()}</p>
+		<p role="alert" class="error-text">{m.form_invalid()}</p>
 	{/if}
-	<button type="submit" disabled={saving}>{m.save()}</button>
+	<nav>
+		<button type="submit" disabled={saving}>{m.save()}</button>
+	</nav>
 </form>

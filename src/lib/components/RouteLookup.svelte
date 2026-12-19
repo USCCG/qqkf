@@ -36,6 +36,7 @@
 
 <button
 	type="button"
+	class="border small"
 	disabled={!airports || flightNumber.trim() === ''}
 	onclick={() => {
 		if (airports) void lookUp(airports);

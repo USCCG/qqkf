@@ -19,19 +19,25 @@
 </script>
 
 <div>
-	<label for={id}>{label}</label>
 	<Combobox.Root type="single" bind:value bind:open inputValue={value}>
-		<Combobox.Input
-			{id}
-			autocomplete="off"
-			aria-invalid={invalid}
-			oninput={(event) => {
-				// Typed text is kept, so that a known code can be entered without picking it.
-				query = event.currentTarget.value;
-				value = query.trim().toUpperCase();
-				open = true;
-			}}
-		/>
+		<div class={['field label border', { invalid }]}>
+			<Combobox.Input
+				{id}
+				placeholder=" "
+				autocomplete="off"
+				aria-invalid={invalid}
+				oninput={(event) => {
+					// Typed text is kept, so that a known code can be entered without picking it.
+					query = event.currentTarget.value;
+					value = query.trim().toUpperCase();
+					open = true;
+				}}
+			/>
+			<label for={id}>{label}</label>
+			{#if selected}
+				<span class="helper">{selected.name}</span>
+			{/if}
+		</div>
 		{#if matches.length > 0}
 			<Combobox.Content>
 				{#each matches as airport (airport.code)}
@@ -43,22 +49,28 @@
 			</Combobox.Content>
 		{/if}
 	</Combobox.Root>
-	{#if selected}
-		<small>{selected.name}</small>
-	{/if}
 </div>
 
 <style>
 	div :global([data-combobox-content]) {
-		background: Canvas;
-		border: 1px solid GrayText;
+		background: var(--surface-container);
+		color: var(--on-surface);
+		border-radius: 0.25rem;
+		box-shadow: var(--elevate2);
 		max-width: 24rem;
-		padding: 0.25rem;
-		z-index: 1;
+		max-height: 20rem;
+		overflow-y: auto;
+		padding-block: 0.5rem;
+		z-index: 200;
+	}
+
+	div :global([data-combobox-item]) {
+		padding: 0.75rem 1rem;
+		cursor: pointer;
 	}
 
 	div :global([data-combobox-item][data-highlighted]) {
-		background: Highlight;
-		color: HighlightText;
+		background: var(--secondary-container);
+		color: var(--on-secondary-container);
 	}
 </style>
