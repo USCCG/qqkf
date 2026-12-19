@@ -4,17 +4,22 @@
 	import { resolve } from '$app/paths';
 	import { SvelteURL } from 'svelte/reactivity';
 	import { page } from '$app/state';
+	import GroupJoin from '#lib/components/GroupJoin.svelte';
+	import GroupList from '#lib/components/GroupList.svelte';
 	import FriendList from '#lib/components/FriendList.svelte';
 	import { live } from '#lib/live.ts';
 	import TextField from '#lib/components/TextField.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { createProfile, friendRequests, session, socialDb } from '#lib/social/client.ts';
+	import { type GroupInvite, readGroupInvite } from '#lib/social/group-invite.ts';
 	import { encodeInvite, type InviteCode, readInvite } from '#lib/social/invite.ts';
 
 	const me = live(async () => (await socialDb.profile.get('me')) ?? null);
 	// From the address if the link was opened here, otherwise from what was pasted.
 	let pasted = $state.raw<InviteCode>();
 	const incoming = $derived(pasted ?? readInvite(page.url.hash));
+	let pastedGroup = $state.raw<GroupInvite>();
+	const incomingGroup = $derived(pastedGroup ?? readGroupInvite(page.url.hash));
 	let pasteText = $state('');
 	let pasteError = $state('');
 
@@ -36,10 +41,12 @@
 	function openPasted(event: SubmitEvent, myId: string): void {
 		event.preventDefault();
 		const read = readInvite(pasteText);
-		if (!read) pasteError = m.paste_invalid();
-		else if (read.userId === myId) pasteError = m.paste_own();
+		const group = readGroupInvite(pasteText);
+		if (!read && !group) pasteError = m.paste_invalid();
+		else if ((read?.userId ?? group?.hostId) === myId) pasteError = m.paste_own();
 		else {
 			pasted = read;
+			pastedGroup = group;
 			pasteText = '';
 			pasteError = '';
 		}
@@ -72,6 +79,10 @@
 				<button type="button" onclick={() => void addIncoming()}>{m.add()}</button>
 			</nav>
 		</article>
+	{/if}
+
+	{#if incomingGroup && incomingGroup.hostId !== $me.userId}
+		<GroupJoin invite={incomingGroup} />
 	{/if}
 
 	{#each $friendRequests as request (request.userId)}
@@ -119,6 +130,8 @@
 
 	<FriendList />
 	<p>{m.online_note()}</p>
+
+	<GroupList />
 {/if}
 
 <style>

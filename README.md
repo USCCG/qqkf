@@ -5,6 +5,7 @@ A free, open source flight logbook. No server and no account: your flights stay 
 - Add flights by scanning a boarding pass, by hand, or from a myFlightradar24 export.
 - See them as a list, on a globe, and as stats.
 - Share with friends directly, browser to browser.
+- Compete in a group for a season. Members see each other's totals, never flights.
 - Back up to a file, to your own S3 or Cloudflare R2 bucket, or to Google Drive.
 - Installs as an app and works offline (the map background and route lookup need a network).
 
@@ -20,6 +21,8 @@ Nothing is live: there are no delays, gates or positions.
   each other. Some mobile or company networks also need a TURN server (see Settings).
 - Storage keys and the TURN password are kept unencrypted in your browser.
 - Browsers can delete site data. Keep a backup.
+
+One member hosts a group. It only moves while the host has the app open, and totals are self-reported.
 
 Friends do not need to use the same website: one can run the app locally and the other elsewhere.
 Paste the invite link into the Friends page. Both still need a relay in common, and the app must be

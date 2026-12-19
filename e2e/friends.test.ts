@@ -28,7 +28,7 @@ test('two people pair by invite link and receive each other’s flights', async 
 	const link = await alice.getByLabel('Invite link').inputValue();
 	// As if Alice ran the app on a machine Bob cannot reach: he pastes instead of opening it.
 	const elsewhere = link.replace(/^http:\/\/[^/]+/, 'http://unreachable.invalid:5176');
-	await bob.getByLabel('paste a friend’s invite').fill(elsewhere);
+	await bob.getByLabel('paste an invite').fill(elsewhere);
 	await bob.getByRole('button', { name: 'Open invite' }).click();
 	await bob.getByRole('button', { name: 'Add', exact: true }).click();
 
