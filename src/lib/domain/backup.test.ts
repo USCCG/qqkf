@@ -11,7 +11,7 @@ const id = '00000000-0000-4000-8000-000000000000';
 
 describe('backup', () => {
 	it('round-trips', () => {
-		expect(parseBackup(serializeBackup([tombstone(id, 5)]))).toEqual([tombstone(id, 5)]);
+		expect(parseBackup(serializeBackup([tombstone(id, 5)])).records).toEqual([tombstone(id, 5)]);
 	});
 
 	it.each(['not json', '{}', '{"app":"quanqiukefei","version":2,"records":[]}'])(
