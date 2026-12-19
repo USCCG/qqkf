@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ReloadPrompt from '#lib/components/ReloadPrompt.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import favicon from '#lib/assets/favicon.svg';
@@ -18,3 +19,4 @@
 </svelte:head>
 
 {@render children()}
+<ReloadPrompt />
