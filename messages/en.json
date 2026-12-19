@@ -39,5 +39,11 @@
 	"flight_not_found": "This flight does not exist.",
 	"yes": "Yes",
 	"field_duration": "Duration",
-	"duration": "{hours} h {minutes} min"
+	"duration": "{hours} h {minutes} min",
+	"settings": "Settings",
+	"backup": "Backup",
+	"export_file": "Export to file",
+	"import_file": "Import from file",
+	"imported": "Records updated: {count}",
+	"import_failed": "This file is not a valid backup. Nothing was imported."
 }

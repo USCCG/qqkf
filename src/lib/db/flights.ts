@@ -1,5 +1,6 @@
 import { Dexie, type Table, type Observable, liveQuery } from 'dexie';
 import * as v from 'valibot';
+import { newerRecords } from '../domain/backup.ts';
 import {
 	type Flight,
 	type FlightDraft,
@@ -43,6 +44,20 @@ export class FlightStore {
 			.sort((a, b) =>
 				`${b.date} ${b.departureTime ?? ''}`.localeCompare(`${a.date} ${a.departureTime ?? ''}`)
 			);
+	}
+
+	/** Every record, including tombstones, for backup. */
+	async records(): Promise<FlightRecord[]> {
+		return this.#db.flights.toArray();
+	}
+
+	/** Adds what is new or newer, keeping the rest. Returns how many records changed. */
+	async merge(incoming: readonly FlightRecord[]): Promise<number> {
+		return this.#db.transaction('rw', this.#db.flights, async () => {
+			const changed = newerRecords(await this.records(), incoming);
+			await this.#db.flights.bulkPut(changed);
+			return changed.length;
+		});
 	}
 
 	/** Emits the list now and again after every change, including changes from other tabs. */

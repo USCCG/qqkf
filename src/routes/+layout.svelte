@@ -22,6 +22,7 @@
 <nav>
 	<a href={resolve('/')}>{m.nav_home()}</a>
 	<a href={resolve('/add')}>{m.add_flight()}</a>
+	<a href={resolve('/settings')}>{m.settings()}</a>
 </nav>
 
 {@render children()}

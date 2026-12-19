@@ -42,3 +42,24 @@ test('edits and deletes a flight', async ({ page }) => {
 	await page.getByRole('button', { name: 'Delete' }).click();
 	await expect(page.getByText('A flight logbook')).toBeVisible();
 });
+
+test('exports a file that can be imported elsewhere', async ({ page, browser }) => {
+	await page.goto('/add');
+	await page.getByLabel('Date').fill('2026-03-01');
+	await page.getByLabel('From').fill('LHR');
+	await page.getByLabel('To').fill('HND');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page.getByRole('status')).toHaveText('Flight saved.');
+	await page.getByRole('link', { name: 'Settings' }).click();
+	const download = page.waitForEvent('download');
+	await page.getByRole('button', { name: 'Export to file' }).click();
+	const file = await (await download).path();
+
+	// A new context has its own, empty database.
+	const other = await (await browser.newContext()).newPage();
+	await other.goto('/settings');
+	await other.getByLabel('Import from file').setInputFiles(file);
+	await expect(other.getByRole('status')).toHaveText('Records updated: 1');
+	await other.getByRole('link', { name: 'Home' }).click();
+	await expect(other.getByRole('listitem')).toContainText('LHR → HND');
+});
