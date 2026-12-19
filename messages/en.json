@@ -31,5 +31,11 @@
 	"airports_unavailable": "The airport list could not be loaded. Type the three-letter codes.",
 	"upcoming_flights": "Upcoming",
 	"past_flights": "Past flights",
-	"route": "{from} → {to}"
+	"route": "{from} → {to}",
+	"edit": "Edit",
+	"cancel": "Cancel",
+	"delete_flight": "Delete",
+	"confirm_delete": "Delete this flight?",
+	"flight_not_found": "This flight does not exist.",
+	"yes": "Yes"
 }

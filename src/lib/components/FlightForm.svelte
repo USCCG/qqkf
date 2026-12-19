@@ -1,9 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import AirportField from '#lib/components/AirportField.svelte';
+	import { cabinNames } from '#lib/cabins.ts';
 	import { loadAirports } from '#lib/airports.ts';
 	import type { Airports } from '#lib/domain/airports.ts';
-	import { cabins, type Cabin, type FlightDraft } from '#lib/domain/flight.ts';
+	import { cabins, type FlightDraft } from '#lib/domain/flight.ts';
 	import { emptyFields, type FieldName, type FlightFields, toDraft } from '#lib/domain/form.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
@@ -21,13 +22,6 @@
 	let airports = $state.raw<Airports>();
 	let airportsFailed = $state(false);
 	let saving = $state(false);
-
-	const cabinNames: Record<Cabin, () => string> = {
-		economy: m.cabin_economy,
-		premium: m.cabin_premium,
-		business: m.cabin_business,
-		first: m.cabin_first
-	};
 
 	type TextField = Exclude<FieldName, 'from' | 'to' | 'cabin' | 'note' | 'visibility' | 'source'>;
 	const inputs: { name: TextField; label: () => string; type?: 'date' | 'time' }[] = [

@@ -1,5 +1,5 @@
 import * as v from 'valibot';
-import { type Cabin, type FlightDraft, flightDraftSchema } from './flight.ts';
+import { type Cabin, type Flight, type FlightDraft, flightDraftSchema } from './flight.ts';
 
 /** A flight as the form holds it: every field a string, empty meaning "not given". */
 export interface FlightFields {
@@ -50,4 +50,10 @@ export function toDraft(fields: FlightFields): FormResult {
 	const result = v.safeParse(flightDraftSchema, given);
 	if (result.success) return { draft: result.output };
 	return { invalid: new Set(result.issues.map((issue) => String(issue.path?.[0]?.key))) };
+}
+
+/** Fills the form with a stored flight, for editing. */
+export function fromFlight(flight: Flight): FlightFields {
+	const { id, updatedAt, ...draft } = flight;
+	return emptyFields(draft);
 }
