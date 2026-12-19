@@ -1,0 +1,8 @@
+import { getLocale } from './paraglide/runtime.js';
+
+/** Formats a YYYY-MM-DD calendar date without shifting it into another time zone. */
+export function formatDate(date: string): string {
+	return new Intl.DateTimeFormat(getLocale(), { dateStyle: 'medium', timeZone: 'UTC' }).format(
+		new Date(`${date}T00:00:00Z`)
+	);
+}

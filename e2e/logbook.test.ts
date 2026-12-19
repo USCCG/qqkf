@@ -11,4 +11,7 @@ test('adds a flight by searching for airports', async ({ page }) => {
 	await page.getByLabel('Date').fill('2026-03-01');
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(page.getByRole('status')).toHaveText('Flight saved.');
+
+	await page.getByRole('link', { name: 'Home' }).click();
+	await expect(page.getByRole('listitem')).toContainText('LHR → HND');
 });

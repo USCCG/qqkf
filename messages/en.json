@@ -28,5 +28,8 @@
 	"cabin_business": "Business",
 	"cabin_first": "First",
 	"form_invalid": "Check the highlighted fields.",
-	"airports_unavailable": "The airport list could not be loaded. Type the three-letter codes."
+	"airports_unavailable": "The airport list could not be loaded. Type the three-letter codes.",
+	"upcoming_flights": "Upcoming",
+	"past_flights": "Past flights",
+	"route": "{from} → {to}"
 }
