@@ -16,14 +16,17 @@
 		"dev": "vite dev",
 		"build": "vite build",
 		"preview": "vite preview",
-		"prepare": "svelte-kit sync",
-		"check": "svelte-kit sync && svelte-check --fail-on-warnings --tsconfig ./tsconfig.json",
+		"prepare": "pnpm i18n && svelte-kit sync",
+		"check": "pnpm i18n && svelte-kit sync && svelte-check --fail-on-warnings --tsconfig ./tsconfig.json",
 		"verify": "pnpm check && pnpm lint && pnpm build",
 		"format": "prettier --write .",
-		"lint": "prettier --check . && eslint --max-warnings 0 ."
+		"lint": "pnpm i18n && prettier --check . && eslint --max-warnings 0 .",
+		"i18n": "paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide --strategy preferredLanguage baseLocale --silent"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
+		"@inlang/paraglide-js": "^3.5.1",
+		"@inlang/plugin-message-format": "^4.6.4",
 		"@sveltejs/adapter-static": "^4.0.1",
 		"@sveltejs/kit": "^3.5.3",
 		"@sveltejs/vite-plugin-svelte": "^7.3.3",

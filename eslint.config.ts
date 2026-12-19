@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript-eslint';
 
 export default defineConfig(
-	{ ignores: ['build/', '.svelte-kit/'] },
+	{ ignores: ['build/', '.svelte-kit/', 'src/lib/paraglide/'] },
 	js.configs.recommended,
 	ts.configs.strictTypeChecked,
 	ts.configs.stylisticTypeChecked,
@@ -36,5 +36,23 @@ export default defineConfig(
 	{
 		files: ['**/*.svelte', '**/*.svelte.ts'],
 		languageOptions: { parserOptions: { parser: ts.parser } }
+	},
+	{
+		// User-visible text must come from messages/, never from markup.
+		files: ['**/*.svelte'],
+		rules: {
+			'no-restricted-syntax': [
+				'error',
+				{
+					selector: ':not(SvelteStyleElement) > SvelteText[value=/\\p{L}/u]',
+					message: 'Use a message from #lib/paraglide/messages.js instead of literal text.'
+				},
+				{
+					selector:
+						'SvelteAttribute[key.name=/^(alt|aria-label|placeholder|title)$/] > SvelteLiteral[value=/\\p{L}/u]',
+					message: 'Use a message for this attribute.'
+				}
+			]
+		}
 	}
 );

@@ -1,2 +1,6 @@
-<h1>Quanqiukefei</h1>
-<p>A flight logbook that stays on your device.</p>
+<script lang="ts">
+	import { m } from '#lib/paraglide/messages.js';
+</script>
+
+<h1>{m.app_name()}</h1>
+<p>{m.home_tagline()}</p>
