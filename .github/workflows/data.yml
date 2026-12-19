@@ -17,7 +17,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm data:airports
+      - run: pnpm data
       - name: Open a pull request when the data changed
         env:
           GH_TOKEN: ${{ github.token }}

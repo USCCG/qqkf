@@ -25,7 +25,7 @@
 		"size": "size-limit",
 		"test:e2e": "playwright test",
 		"test": "vitest run",
-		"data:airports": "node scripts/build-airports.ts"
+		"data": "node scripts/build-airports.ts && node scripts/build-airlines.ts"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",

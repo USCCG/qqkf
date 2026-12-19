@@ -14,6 +14,7 @@ const row = v.object({
 	iso_country: v.string(),
 	municipality: v.string(),
 	iata_code: v.string(),
+	icao_code: v.string(),
 	// Other names and the metro area, often in the local language.
 	keywords: v.string()
 });
@@ -43,7 +44,8 @@ for (const a of airports) {
 		lat,
 		lon,
 		zone,
-		a.keywords
+		a.keywords,
+		a.icao_code
 	]);
 }
 if (byCode.size < 5000) throw new Error(`Only ${String(byCode.size)} airports; bad download?`);

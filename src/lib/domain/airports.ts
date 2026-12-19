@@ -9,7 +9,8 @@ const rowSchema = v.strictTuple([
 	v.number(), // latitude
 	v.number(), // longitude
 	v.string(), // IANA time zone
-	v.string() // other names, comma separated
+	v.string(), // other names, comma separated
+	v.string() // ICAO code, may be empty
 ]);
 export const airportRowsSchema = v.array(rowSchema);
 
@@ -22,6 +23,7 @@ export interface Airport {
 	lon: number;
 	timeZone: string;
 	keywords: string;
+	icao: string;
 }
 
 export type Airports = ReadonlyMap<string, Airport>;
@@ -30,9 +32,9 @@ export function parseAirports(data: unknown): Airports {
 	return new Map(
 		v
 			.parse(airportRowsSchema, data)
-			.map(([code, name, city, country, lat, lon, timeZone, keywords]) => [
+			.map(([code, name, city, country, lat, lon, timeZone, keywords, icao]) => [
 				code,
-				{ code, name, city, country, lat, lon, timeZone, keywords }
+				{ code, name, city, country, lat, lon, timeZone, keywords, icao }
 			])
 	);
 }

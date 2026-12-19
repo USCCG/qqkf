@@ -4,10 +4,10 @@ import { durationMinutes } from './duration.ts';
 import type { Flight } from './flight.ts';
 
 const airports = parseAirports([
-	['LHR', '', '', 'GB', 0, 0, 'Europe/London', ''],
-	['HND', '', '', 'JP', 0, 0, 'Asia/Tokyo', ''],
-	['AKL', '', '', 'NZ', 0, 0, 'Pacific/Auckland', ''],
-	['HNL', '', '', 'US', 0, 0, 'Pacific/Honolulu', '']
+	['LHR', '', '', 'GB', 0, 0, 'Europe/London', '', ''],
+	['HND', '', '', 'JP', 0, 0, 'Asia/Tokyo', '', ''],
+	['AKL', '', '', 'NZ', 0, 0, 'Pacific/Auckland', '', ''],
+	['HNL', '', '', 'US', 0, 0, 'Pacific/Honolulu', '', '']
 ]);
 
 const minutes = (
