@@ -1,14 +1,84 @@
 # Quanqiukefei
 
-A free, open source flight logbook. No server, no account: your flights stay in your browser.
+A free, open source flight logbook. No server and no account: your flights stay in your browser.
+
+- Add flights by scanning a boarding pass, by hand, or from a myFlightradar24 export.
+- See them as a list, on a globe, and as stats.
+- Share with friends directly, browser to browser.
+- Back up to a file, to your own S3 or Cloudflare R2 bucket, or to Google Drive.
+- Installs as an app and works offline (the map background and route lookup need a network).
+
+Nothing is live: there are no delays, gates or positions.
+
+## Privacy and limits
+
+- From a boarding pass only route, date, flight number, seat and cabin are kept. Your name and
+  booking reference are never stored.
+- Friends receive your flights except private ones, never seat or note. They can keep what they
+  have received, even after you remove them.
+- Sharing works only while **both of you have the app open**. Public Nostr relays are used to find
+  each other. Some mobile or company networks also need a TURN server (see Settings).
+- Storage keys and the TURN password are kept unencrypted in your browser.
+- Browsers can delete site data. Keep a backup.
+
+Other services the app talks to, and when:
+
+| Service                              | When                             |
+| ------------------------------------ | -------------------------------- |
+| OpenFreeMap                          | the map page                     |
+| GitHub (vradarserver/standing-data)  | you press "Look up route"        |
+| Nostr relays and public STUN servers | you have friends or open invites |
+| Your S3/R2 bucket, Google            | you back up or connect there     |
+
+## Hosting your own
+
+The build output in `build/` is static files. The `Deploy` workflow publishes it to GitHub Pages
+(set Pages to "GitHub Actions" in the repository settings).
+
+**S3 or R2 backup.** Create a key limited to one bucket and give the bucket a CORS rule:
+
+```json
+[
+	{
+		"AllowedOrigins": ["https://your.site"],
+		"AllowedMethods": ["GET", "PUT"],
+		"AllowedHeaders": ["*"]
+	}
+]
+```
+
+**Google Drive backup.** Create an OAuth client ID of type "Web application" with your site as an
+authorised JavaScript origin, enable the Drive API, and set the repository variable
+`GOOGLE_CLIENT_ID` (locally: `VITE_GOOGLE_CLIENT_ID`). Without it Drive is not offered.
 
 ## Develop
 
     pnpm install
-    pnpm exec playwright install chromium
+    pnpm exec playwright install --with-deps chromium
     pnpm dev
     pnpm verify   # must pass on every commit
+    pnpm data     # refresh the bundled airports and airlines
 
-When bisecting, delete generated files after each checkout:
+### Commit rules
+
+1. A commit that makes a design decision records it in its message.
+2. Every commit passes `pnpm verify` and is a usable app, so `git bisect` works anywhere.
+3. Fix a defect in the commit that introduced it (`git commit --fixup`, then
+   `git rebase --autosquash`), not in a new commit.
+4. Keep commits to about 100-200 changed lines.
+
+`scripts/verify-commits.sh` checks every commit. When bisecting, use a fresh browser profile
+(IndexedDB cannot be downgraded) and delete generated files after each checkout:
 
     rm -rf .svelte-kit build test-results src/lib/paraglide project.inlang/cache
+
+## Data
+
+Airports: [OurAirports](https://ourairports.com/data/) (public domain). Airlines and routes:
+[vradarserver/standing-data](https://github.com/vradarserver/standing-data) (CC0). Map:
+[OpenFreeMap](https://openfreemap.org/), © OpenMapTiles, data from OpenStreetMap.
+
+## License
+
+[AGPL-3.0-or-later](LICENSE). If you run a modified version for others, you have to offer them
+its source.
