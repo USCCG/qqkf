@@ -30,8 +30,27 @@ export default defineConfig(
 			'@typescript-eslint/explicit-function-return-type': ['error', { allowExpressions: true }],
 			'@typescript-eslint/explicit-module-boundary-types': 'error',
 			'@typescript-eslint/consistent-type-imports': 'error',
-			'@typescript-eslint/switch-exhaustiveness-check': 'error'
+			'@typescript-eslint/switch-exhaustiveness-check': 'error',
+			// Heavy code must stay out of the initial bundle. Import it from a `*.lazy.*`
+			// module, and load that module with `await import()`.
+			'@typescript-eslint/no-restricted-imports': [
+				'error',
+				{
+					patterns: [
+						{
+							regex:
+								'^(maplibre-gl|svelte-maplibre-gl|zxing-wasm|trystero|aws4fetch)(/|$)|\\.lazy(\\.|$)',
+							allowTypeImports: true,
+							message: 'Load heavy code with a dynamic import().'
+						}
+					]
+				}
+			]
 		}
+	},
+	{
+		files: ['**/*.lazy.ts', '**/*.lazy.svelte'],
+		rules: { '@typescript-eslint/no-restricted-imports': 'off' }
 	},
 	{
 		files: ['**/*.svelte', '**/*.svelte.ts'],
