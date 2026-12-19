@@ -1,11 +1,14 @@
 <script lang="ts">
+	import TauntForm from '#lib/components/TauntForm.svelte';
 	import { type Metric, metrics, winners } from '#lib/domain/scores.ts';
 	import { formatDuration } from '#lib/format.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
-	import type { Member } from '#lib/social/group-protocol.ts';
+	import type { Group } from '#lib/social/db.ts';
 
-	let { members }: { members: readonly Member[] } = $props();
+	let { group, myId }: { group: Group; myId: string } = $props();
+
+	const members = $derived(group.members);
 
 	const number = new Intl.NumberFormat(getLocale());
 	const titles: Record<Metric, () => string> = {
@@ -42,6 +45,16 @@
 				{/each}
 			</tbody>
 		</table>
+		<!-- Only those in the lead get a say, whatever they have written. -->
+		{#each members.filter((member) => best.includes(member.userId)) as member (member.userId)}
+			{@const text = member.taunts[metric]}
+			{#if text}
+				<blockquote>{m.taunt_quote({ text, name: member.name })}</blockquote>
+			{/if}
+		{/each}
+		{#if best.includes(myId)}
+			<TauntForm groupId={group.id} {metric} posted={group.taunts[metric] ?? ''} />
+		{/if}
 	</article>
 {/each}
 

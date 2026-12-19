@@ -61,7 +61,9 @@
 	{#if group.members.length > 0}
 		<h2>{m.leaderboard()}</h2>
 		<p>{m.leaderboard_note()}</p>
-		<Leaderboard members={group.members} />
+		{#if $me}
+			<Leaderboard {group} myId={$me.userId} />
+		{/if}
 	{/if}
 
 	<button type="button" class="border" onclick={() => void leave(group.id, group.name)}>

@@ -162,5 +162,8 @@
 	"metric_airlines": "Airlines",
 	"winner": "Winner",
 	"leaderboard": "Leaderboard",
-	"leaderboard_note": "Private and upcoming flights do not count. Time in air counts only flights with both times."
+	"leaderboard_note": "Private and upcoming flights do not count. Time in air counts only flights with both times.",
+	"taunt": "Your trash talk",
+	"taunt_post": "Post",
+	"taunt_quote": "“{text}” — {name}"
 }

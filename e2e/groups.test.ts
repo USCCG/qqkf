@@ -35,4 +35,8 @@ test('a host lets someone in, and both see who is ahead', async ({ browser }) =>
 	// One flight each, but Bob's to Singapore is the longer one.
 	const distance = bob.getByRole('table', { name: 'Distance' });
 	await expect(distance.getByRole('row').first()).toContainText(/Bob\s*Winner/);
+
+	await distance.locator('..').getByLabel('Your trash talk').fill('Long haul or go home');
+	await distance.locator('..').getByRole('button', { name: 'Post' }).click();
+	await expect(alice.getByText('“Long haul or go home” — Bob')).toBeVisible({ timeout: 30_000 });
 });

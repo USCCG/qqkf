@@ -5,7 +5,8 @@ A free, open source flight logbook. No server and no account: your flights stay 
 - Add flights by scanning a boarding pass, by hand, or from a myFlightradar24 export.
 - See them as a list, on a globe, and as stats.
 - Share with friends directly, browser to browser.
-- Compete in a group for a season. Members see each other's totals, never flights.
+- Compete in a group for a season. Members see each other's totals, never flights, and
+  whoever leads may talk trash.
 - Back up to a file, to your own S3 or Cloudflare R2 bucket, or to Google Drive.
 - Installs as an app and works offline (the map background and route lookup need a network).
 

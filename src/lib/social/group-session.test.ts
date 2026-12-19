@@ -78,6 +78,22 @@ describe('GroupSession', () => {
 		expect(await guest.db.groups.count()).toBe(0);
 	});
 
+	it('passes trash talk to the others, and takes it back', async () => {
+		const { host, guest, id } = await group();
+		await host.session.accept(await request(host));
+		await vi.waitFor(async () => {
+			expect(await board(guest, id)).toHaveLength(2);
+		});
+		const heard = (taunts: object): Promise<void> =>
+			vi.waitFor(async () => {
+				expect((await host.db.groups.get(id))?.members[1]?.taunts).toEqual(taunts);
+			});
+		await guest.session.setTaunt(id, 'flights', ' Eat my contrails ');
+		await heard({ flights: 'Eat my contrails' });
+		await guest.session.setTaunt(id, 'flights', '');
+		await heard({});
+	});
+
 	it('takes standings only from the host', async () => {
 		const { hub, host, guest, id } = await group();
 		await host.session.accept(await request(host));
