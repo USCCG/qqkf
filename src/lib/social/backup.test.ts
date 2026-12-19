@@ -16,11 +16,20 @@ async function withFriend(): Promise<SocialDb> {
 		flights: [],
 		syncedAt: 1
 	});
+	await db.groups.put({
+		id: 'g'.repeat(16),
+		secret: 'g'.repeat(32),
+		hostId: 'h'.repeat(22),
+		name: 'Jet set',
+		period: '2026',
+		members: [],
+		taunts: { flights: 'Catch me' }
+	});
 	return db;
 }
 
 describe('social backup', () => {
-	it('moves identity and friends to a new device', async () => {
+	it('moves identity, friends and groups to a new device', async () => {
 		const backup = await exportSocial(await withFriend());
 		const device = open();
 		if (backup) await importSocial(device, backup);

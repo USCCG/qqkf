@@ -1,11 +1,24 @@
 import * as v from 'valibot';
+import { periodSchema } from '../domain/scores.ts';
 import type { SocialDb } from './db.ts';
-import { inviteSchema } from './invite.ts';
+import { memberSchema, tauntsSchema } from './group-protocol.ts';
+import { idPattern, inviteSchema, secretSchema } from './invite.ts';
 import { displayName } from './protocol.ts';
 
 const friendSchema = v.object({ ...inviteSchema.entries, share: v.boolean() });
 
-/** Identity and friendships. Friends' flights are left out: they arrive again from them. */
+const groupSchema = v.object({
+	id: v.string(),
+	secret: secretSchema,
+	hostId: idPattern,
+	name: displayName,
+	period: periodSchema,
+	/** For a host, this is the group. */
+	members: v.array(memberSchema),
+	taunts: tauntsSchema
+});
+
+/** Identity, friendships and groups. Friends' flights are left out: they arrive again from them. */
 export const socialBackupSchema = v.object({
 	profile: v.object({
 		id: v.literal('me'),
@@ -14,7 +27,9 @@ export const socialBackupSchema = v.object({
 		userKey: v.string()
 	}),
 	friends: v.array(friendSchema),
-	invites: v.array(v.object({ secret: v.string(), createdAt: v.number() }))
+	invites: v.array(v.object({ secret: v.string(), createdAt: v.number() })),
+	/** Missing from backups made before there were groups. */
+	groups: v.exactOptional(v.array(groupSchema))
 });
 export type SocialBackup = v.InferOutput<typeof socialBackupSchema>;
 
@@ -27,7 +42,8 @@ export async function exportSocial(db: SocialDb): Promise<SocialBackup | undefin
 		secret,
 		share
 	}));
-	return { profile, friends, invites: await db.invites.toArray() };
+	const groups = (await db.groups.toArray()).map(({ syncedAt, ...group }) => group);
+	return { profile, friends, invites: await db.invites.toArray(), groups };
 }
 
 /**
@@ -35,10 +51,11 @@ export async function exportSocial(db: SocialDb): Promise<SocialBackup | undefin
  * removed friends back.
  */
 export async function importSocial(db: SocialDb, backup: SocialBackup): Promise<void> {
-	await db.transaction('rw', db.profile, db.friends, db.invites, async () => {
+	await db.transaction('rw', [db.profile, db.friends, db.invites, db.groups], async () => {
 		if (await db.profile.get('me')) return;
 		await db.profile.put(backup.profile);
 		await db.friends.bulkPut(backup.friends.map((friend) => ({ ...friend, flights: [] })));
 		await db.invites.bulkPut(backup.invites);
+		await db.groups.bulkPut(backup.groups ?? []);
 	});
 }
