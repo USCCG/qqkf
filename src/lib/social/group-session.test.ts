@@ -5,14 +5,7 @@ import { SocialDb } from './db.ts';
 import { GroupSession, type JoinRequest } from './group-session.ts';
 import { type Hub, transport } from './memory-transport.ts';
 
-const scores = (flights: number): Scores => ({
-	flights,
-	distanceKm: 0,
-	minutes: 0,
-	airports: 0,
-	countries: 0,
-	airlines: 0
-});
+const scores = (flights: number): Scores => ({ flights });
 
 interface Person {
 	db: SocialDb;
@@ -34,7 +27,7 @@ async function person(hub: Hub, userId: string, flights: number): Promise<Person
 }
 
 const board = async (who: Person, id: string): Promise<[string, number][]> =>
-	((await who.db.groups.get(id))?.members ?? []).map((m) => [m.name, m.scores.flights]);
+	((await who.db.groups.get(id))?.members ?? []).map((m) => [m.name, m.scores['flights'] ?? 0]);
 
 const request = (host: Person): Promise<JoinRequest> =>
 	vi.waitFor(() => {

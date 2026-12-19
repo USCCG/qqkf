@@ -2,7 +2,7 @@ import * as v from 'valibot';
 import type { Period, Scores } from '../domain/scores.ts';
 import type { Group, SocialDb } from './db.ts';
 import type { GroupInvite } from './group-invite.ts';
-import { groupMessageSchema, maxMembers, type Member, type Taunts } from './group-protocol.ts';
+import { groupMessageSchema, maxMembers, type Member } from './group-protocol.ts';
 import { newSecret } from './invite.ts';
 import type { Join, Link } from './session.ts';
 
@@ -177,14 +177,14 @@ export class GroupSession {
 		}
 	}
 
-	/** Sets or, with an empty text, withdraws my trash talk about a metric. */
-	async setTaunt(groupId: string, metric: keyof Taunts, text: string): Promise<void> {
+	/** Sets or, with an empty text, withdraws my trash talk about a prize. */
+	async setTaunt(groupId: string, prize: string, text: string): Promise<void> {
 		await this.#serially(async () => {
 			const group = await this.db.groups.get(groupId);
 			if (!group) return;
-			const { [metric]: _replaced, ...others } = group.taunts;
+			const { [prize]: _replaced, ...others } = group.taunts;
 			const trimmed = text.trim();
-			const taunts = trimmed ? { ...others, [metric]: trimmed } : others;
+			const taunts = trimmed ? { ...others, [prize]: trimmed } : others;
 			// My own row changes at once, also while the host is away.
 			const { userId } = await this.#me();
 			const members = group.members.map((m) => (m.userId === userId ? { ...m, taunts } : m));

@@ -30,22 +30,14 @@ describe('computeScores', () => {
 	it('counts flown, non-private flights of the period', () => {
 		const scores = computeScores(flights, airports, '2026', '2026-06-01');
 		expect(scores).toMatchObject({ flights: 1, airports: 2, countries: 2, airlines: 1 });
-		expect(computeScores(flights, airports, 'all', '2026-06-01').flights).toBe(2);
+		expect(computeScores(flights, airports, 'all', '2026-06-01')['flights']).toBe(2);
 	});
 });
 
 describe('winners', () => {
-	const zero: Scores = {
-		flights: 0,
-		distanceKm: 0,
-		minutes: 0,
-		airports: 0,
-		countries: 0,
-		airlines: 0
-	};
 	const member = (userId: string, flights: number): { userId: string; scores: Scores } => ({
 		userId,
-		scores: { ...zero, flights }
+		scores: { flights }
 	});
 
 	it('names everyone with the highest total', () => {
@@ -56,5 +48,11 @@ describe('winners', () => {
 	it('names nobody without competition or without anything to compare', () => {
 		expect(winners([member('a', 3)], 'flights')).toEqual([]);
 		expect(winners([member('a', 0), member('b', 0)], 'flights')).toEqual([]);
+	});
+
+	it('leaves out members whose app does not know the prize', () => {
+		const old = { userId: 'c', scores: {} };
+		expect(winners([member('a', 1), member('b', 2), old], 'flights')).toEqual(['b']);
+		expect(winners([member('a', 1), old], 'flights')).toEqual([]);
 	});
 });

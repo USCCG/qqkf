@@ -1,5 +1,5 @@
 import * as v from 'valibot';
-import { metrics, scoresSchema } from '../domain/scores.ts';
+import { byPrize, scoresSchema } from '../domain/scores.ts';
 import { displayName } from './protocol.ts';
 
 // What travels within a group. Everything received is untrusted and validated here.
@@ -7,12 +7,9 @@ import { displayName } from './protocol.ts';
 export const tauntLength = 140;
 export const maxMembers = 100;
 
-/** At most one line of trash talk per metric. It is shown only while its author leads. */
-export const tauntsSchema = v.object(
-	v.entriesFromList(
-		metrics,
-		v.exactOptional(v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(tauntLength)))
-	)
+/** At most one line of trash talk per prize. It is shown only while its author leads. */
+export const tauntsSchema = byPrize(
+	v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(tauntLength))
 );
 export type Taunts = v.InferOutput<typeof tauntsSchema>;
 

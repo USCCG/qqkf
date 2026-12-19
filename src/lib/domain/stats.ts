@@ -1,9 +1,14 @@
 import { geoDistance } from 'd3-geo';
-import type { Airports } from './airports.ts';
+import type { Airport, Airports } from './airports.ts';
 import { durationMinutes } from './duration.ts';
 import type { Flight } from './flight.ts';
 
 const earthRadiusKm = 6371;
+
+/** Along the great circle. */
+export function distanceKm(from: Airport, to: Airport): number {
+	return geoDistance([from.lon, from.lat], [to.lon, to.lat]) * earthRadiusKm;
+}
 
 /** A name and how often it occurs, most frequent first. */
 export type Ranking = [name: string, count: number][];
@@ -34,8 +39,7 @@ export function computeStats(flights: readonly Flight[], airports: Airports): St
 	const ends = flights.flatMap((flight) => [airports.get(flight.from), airports.get(flight.to)]);
 	const distances = flights.map((flight) => {
 		const [from, to] = [airports.get(flight.from), airports.get(flight.to)];
-		if (!from || !to) return 0;
-		return geoDistance([from.lon, from.lat], [to.lon, to.lat]) * earthRadiusKm;
+		return from && to ? distanceKm(from, to) : 0;
 	});
 	const sum = (values: number[]): number => values.reduce((total, value) => total + value, 0);
 

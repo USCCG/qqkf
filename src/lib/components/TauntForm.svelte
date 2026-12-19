@@ -1,24 +1,23 @@
 <script lang="ts">
 	import TextField from '#lib/components/TextField.svelte';
-	import type { Metric } from '#lib/domain/scores.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { groups } from '#lib/social/client.ts';
 	import { tauntLength } from '#lib/social/group-protocol.ts';
 
 	interface Props {
 		groupId: string;
-		metric: Metric;
+		prize: string;
 		posted: string;
 	}
 
-	let { groupId, metric, posted }: Props = $props();
+	let { groupId, prize, posted }: Props = $props();
 
 	// Follows what is posted until the user types something else.
 	let text = $derived(posted);
 
 	async function post(event: SubmitEvent): Promise<void> {
 		event.preventDefault();
-		await (await groups()).setTaunt(groupId, metric, text);
+		await (await groups()).setTaunt(groupId, prize, text);
 	}
 </script>
 

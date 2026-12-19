@@ -81,6 +81,13 @@ authorised JavaScript origin, enable the Drive API, and set the repository varia
 
     rm -rf .svelte-kit build test-results src/lib/paraglide project.inlang/cache
 
+## Group prizes
+
+Every category a group competes for is one entry in `src/lib/domain/prizes.ts`: an id, a title and
+a function from the member's flights to a number, highest wins. Add the entry and its text in
+`messages/en.json`; nothing else changes. Each member computes their own totals, so a new prize
+appears for those whose app (and whose host's app) has it.
+
 ## Data
 
 Airports: [OurAirports](https://ourairports.com/data/) (public domain). Airlines and routes:
