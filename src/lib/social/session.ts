@@ -52,17 +52,22 @@ export class SocialSession {
 	}
 
 	/** Takes up someone's invite. They still have to accept on their side. */
+	// Edited by LLM, model GPT-6
 	async addFromInvite(invite: InviteCode, share: boolean): Promise<void> {
+		if (await this.#friendIn(invite.secret, invite.userId)) return;
 		await this.db.friends.put({ ...invite, share, flights: [] });
 		await this.refresh();
 	}
 
+	// Edited by LLM, model GPT-6
 	async accept(request: FriendRequest, share: boolean): Promise<void> {
+		// Edited by LLM, model GPT-6
 		await this.db.transaction('rw', this.db.friends, this.db.invites, async () => {
+			// A forwarded link may have several pending requests, even in different tabs.
+			if (!(await this.db.invites.get(request.secret))) return;
 			await this.db.friends.put({ ...request, share, flights: [] });
 			await this.db.invites.delete(request.secret);
 		});
-		this.decline(request);
 		await this.refresh();
 	}
 
@@ -82,10 +87,17 @@ export class SocialSession {
 	}
 
 	/** Matches the open rooms to the database, then sends my flights to connected friends. */
+	// Edited by LLM, model GPT-6
 	refresh(): Promise<void> {
+		// Edited by LLM, model GPT-6
 		return this.#serially(async () => {
 			const friends = await this.db.friends.toArray();
 			const invites = await this.db.invites.toArray();
+			// Authored by LLM, model GPT-6
+			const open = new Set(invites.map((invite) => invite.secret));
+			for (const request of this.#requests.values()) {
+				if (!open.has(request.secret)) this.decline(request);
+			}
 			const wanted = new Set([...friends, ...invites].map((entry) => entry.secret));
 			for (const [secret, room] of this.#rooms) {
 				if (wanted.has(secret)) continue;
@@ -138,6 +150,7 @@ export class SocialSession {
 		return friend?.secret === secret ? friend : undefined;
 	}
 
+	// Edited by LLM, model GPT-6
 	async #receive(secret: string, data: unknown, peerId: string, userId: string): Promise<void> {
 		const parsed = v.safeParse(messageSchema, data);
 		if (!parsed.success) return;
@@ -146,6 +159,8 @@ export class SocialSession {
 		if (friend && message.type === 'snapshot') {
 			const { name, flights } = message;
 			await this.db.friends.update(userId, { name, flights, syncedAt: Date.now() });
+			// The first reply completes the handshake. Later snapshots need no echo.
+			if (friend.syncedAt === undefined) await this.#sendFlights(friend, peerId);
 		} else if (friend) {
 			await this.#sendFlights(friend, peerId);
 		} else if (message.type === 'hello' && (await this.db.invites.get(secret))) {
@@ -154,12 +169,13 @@ export class SocialSession {
 		}
 	}
 
-	/** A hello asks the friend for their flights; mine follow. */
+	/** Until the other side responds, only introduce myself. */
+	// Edited by LLM, model GPT-6
 	async #greet(friend: Friend, peerId: string): Promise<void> {
+		if (friend.syncedAt !== undefined) return this.#sendFlights(friend, peerId);
 		const me = await this.db.profile.get('me');
 		if (!me) return;
 		this.#rooms.get(friend.secret)?.link.send({ type: 'hello', name: me.name }, peerId);
-		await this.#sendFlights(friend, peerId);
 	}
 
 	async #sendFlights(friend: Friend, peerId: string): Promise<void> {

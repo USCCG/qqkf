@@ -59,11 +59,52 @@ const synced = (db: SocialDb, userId: string, to: string[]): Promise<void> =>
 	});
 
 describe('SocialSession', () => {
-	it('exchanges flights once an invite is accepted by both sides', async () => {
-		const { alice, bob } = await befriend(true);
+	// Authored by LLM, model GPT-6
+	it('sends only a name while waiting for the inviter to accept', async () => {
+		const hub: Hub = new Map();
+		const bob = await person(hub, 'bob', [flight]);
+		const received = vi.fn();
+		transport(hub, 'alice')('room', { joined: vi.fn(), left: vi.fn(), received });
+		await bob.session.addFromInvite({ userId: 'alice', name: 'Alice', secret: 'room' }, true);
+		await bob.session.refresh();
+		expect(received).toHaveBeenCalledWith({ type: 'hello', name: 'bob' }, 'bob', 'bob');
+		expect(received).not.toHaveBeenCalledWith(
+			expect.objectContaining({ type: 'snapshot' }),
+			'bob',
+			'bob'
+		);
+	});
+
+	// Authored by LLM, model GPT-6
+	it('consumes an invite once even when two requests arrive together', async () => {
+		const hub: Hub = new Map();
+		const alice = await person(hub, 'alice');
+		const secret = await alice.session.createInvite();
+		for (const name of ['bob', 'carol']) {
+			const guest = await person(hub, name);
+			await guest.session.addFromInvite({ userId: 'alice', name: 'Alice', secret }, false);
+		}
+		// Authored by LLM, model GPT-6
+		await vi.waitFor(() => {
+			expect(alice.requests).toHaveLength(2);
+		});
+		const [first, second] = alice.requests;
+		if (!first || !second) throw new Error('missing requests');
+		await alice.session.accept(first, true);
+		await alice.session.accept(second, true);
+		expect(await alice.db.friends.count()).toBe(1);
+		expect(alice.requests).toEqual([]);
+	});
+
+	// Edited by LLM, model GPT-6
+	it('keeps the accepted friendship when the same link is opened again', async () => {
+		const { alice, bob, secret } = await befriend(true);
 		await synced(bob.db, 'alice', ['HND']);
 		await synced(alice.db, 'bob', ['SIN']);
 		expect(await alice.db.invites.count()).toBe(0);
+		alice.session.close();
+		await bob.session.addFromInvite({ userId: 'alice', name: 'alice', secret }, false);
+		expect(await bob.db.friends.get('alice')).toMatchObject({ share: true, flights: [flight] });
 	});
 
 	it('sends nothing to a friend it does not share with, and clears on opting out', async () => {
