@@ -23,6 +23,10 @@ Nothing is live: there are no delays, gates or positions.
 - Storage keys and the TURN password are kept unencrypted in your browser.
 - Browsers can delete site data. Keep a backup.
 
+CSV exports include private flights, seats and notes in plain text. The app preserves the cabin
+and privacy flag in its own CSVs. Older files and myFlightradar24 exports lack the flag, so choose
+“Make all new flights private” before importing if you want to keep them to yourself.
+
 One member hosts a group. It only moves while the host has the app open, totals are self-reported,
 and leaving a group does not erase your totals from the host: ask them to remove you.
 

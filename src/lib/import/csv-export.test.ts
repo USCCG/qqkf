@@ -18,7 +18,8 @@ const flight: Flight = {
 	arrivalTime: '06:00',
 	airline: 'British Airways',
 	note: 'window, "lovely"',
-	visibility: 'friends',
+	visibility: 'private',
+	cabin: 'economy',
 	source: 'manual'
 };
 

@@ -1,6 +1,6 @@
 import Papa from 'papaparse';
 import * as v from 'valibot';
-import type { FlightDraft } from '../domain/flight.ts';
+import { cabins, type FlightDraft } from '../domain/flight.ts';
 import { emptyFields, type FlightFields, toDraft } from '../domain/form.ts';
 
 // The CSV that myFlightradar24 exports.
@@ -17,7 +17,9 @@ const rowSchema = v.object({
 	Aircraft: column,
 	Registration: column,
 	'Seat number': column,
-	Note: column
+	Note: column,
+	'Quanqiukefei visibility': v.optional(v.pipe(v.string(), v.trim())),
+	'Quanqiukefei cabin': v.fallback(v.picklist([...cabins, '']), '')
 });
 type Row = v.InferOutput<typeof rowSchema>;
 
@@ -26,14 +28,18 @@ const airport = (value: string): string => /\(([A-Z]{3})\//.exec(value)?.[1] ?? 
 /** "Lufthansa (LH/DLH)" gives "Lufthansa". */
 const withoutCodes = (value: string): string => value.replace(/\s*\([^()]*\)\s*$/, '');
 
+// Edited by LLM, model GPT-6
 function toFields(row: Row): FlightFields {
 	const departure = row['Dep time'].slice(0, 5);
 	const arrival = row['Arr time'].slice(0, 5);
 	// Both at midnight is how an export without times looks.
 	const timed = departure !== '00:00' || arrival !== '00:00';
-	// "Flight class" is a number whose meaning is undocumented, so cabin is not imported.
+	// Only our own export has an explicit cabin. FR24's numeric "Flight class" is undocumented.
+	const visibility = row['Quanqiukefei visibility'];
 	return emptyFields({
 		source: 'csv',
+		visibility: visibility === undefined || visibility === 'friends' ? 'friends' : 'private',
+		cabin: row['Quanqiukefei cabin'],
 		date: row.Date,
 		from: airport(row.From),
 		to: airport(row.To),

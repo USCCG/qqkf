@@ -7,11 +7,14 @@
 
 	let preview = $state.raw<{ fresh: FlightDraft[]; duplicates: number; skipped: number }>();
 	let status = $state('');
+	let makePrivate = $state(false);
 
+	// Edited by LLM, model GPT-6
 	async function choose(input: HTMLInputElement): Promise<void> {
 		const file = input.files?.[0];
 		if (!file) return;
 		preview = undefined;
+		makePrivate = false;
 		status = '';
 		try {
 			const { drafts, skipped } = parseFr24Csv(await file.text());
@@ -22,8 +25,12 @@
 		input.value = '';
 	}
 
+	// Edited by LLM, model GPT-6
 	async function confirm(drafts: FlightDraft[]): Promise<void> {
 		preview = undefined;
+		if (makePrivate) {
+			for (const draft of drafts) draft.visibility = 'private';
+		}
 		await flights.addMany(drafts);
 		void navigator.storage.persist();
 		status = m.imported({ count: drafts.length });
@@ -37,6 +44,11 @@
 {#if preview}
 	<p>{m.csv_preview({ ...preview, fresh: preview.fresh.length })}</p>
 	{#if preview.fresh.length > 0}
+		<label class="checkbox">
+			<input type="checkbox" bind:checked={makePrivate} />
+			<span>{m.csv_private()}</span>
+		</label>
+		<p>{m.csv_sharing()}</p>
 		<button type="button" onclick={() => void confirm(preview?.fresh ?? [])}>
 			{m.csv_confirm()}
 		</button>
