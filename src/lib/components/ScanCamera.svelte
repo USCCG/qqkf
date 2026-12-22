@@ -9,25 +9,45 @@
 	let video = $state<HTMLVideoElement>();
 	let stream = $state.raw<MediaStream>();
 	let status = $state('');
+	let opening = $state(false);
+	let destroyed = false;
 
+	// Edited by LLM, model GPT-6
 	function stop(): void {
+		opening = false;
 		for (const track of stream?.getTracks() ?? []) track.stop();
 		stream = undefined;
 	}
-	onDestroy(stop);
+	// Authored by LLM, model GPT-6
+	onDestroy(() => {
+		destroyed = true;
+		stop();
+	});
 
+	// Edited by LLM, model GPT-6
 	async function start(): Promise<void> {
+		if (opening || stream) return;
+		opening = true;
 		status = '';
+		let current: MediaStream | undefined;
 		try {
-			stream = await navigator.mediaDevices.getUserMedia({
+			current = await navigator.mediaDevices.getUserMedia({
 				video: { facingMode: 'environment', width: { ideal: 1920 } }
 			});
+			// The browser's permission prompt can outlive the Add page.
+			stream = current;
+			if (destroyed) {
+				stop();
+				return;
+			}
+			opening = false;
 			await tick();
-			if (!video) return;
-			video.srcObject = stream;
+			if (!video || stream !== current) return;
+			video.srcObject = current;
 			await video.play();
-			await watch(video, stream);
+			await watch(video, current);
 		} catch {
+			if (stream !== current) return;
 			stop();
 			status = m.camera_failed();
 		}
@@ -57,7 +77,7 @@
 	<video bind:this={video} playsinline muted aria-label={m.camera_view()}></video>
 	<button type="button" class="border" onclick={stop}>{m.camera_stop()}</button>
 {:else}
-	<button type="button" onclick={() => void start()}>{m.scan_camera()}</button>
+	<button type="button" disabled={opening} onclick={() => void start()}>{m.scan_camera()}</button>
 {/if}
 <p aria-live="polite">{status}</p>
 
