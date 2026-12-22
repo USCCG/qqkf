@@ -1,8 +1,11 @@
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
 /** A new device whose S3 requests are answered from `bucket`. */
+// Edited by LLM, model GPT-6
 async function device(browser: Browser, bucket: Map<string, string>): Promise<Page> {
 	const context = await browser.newContext({ serviceWorkers: 'block' });
+	const page = await context.newPage();
+	// Edited by LLM, model GPT-6
 	await context.route('https://s3.example/**', async (route) => {
 		const request = route.request();
 		const headers = {
@@ -13,9 +16,11 @@ async function device(browser: Browser, bucket: Map<string, string>): Promise<Pa
 		if (request.method() === 'PUT') bucket.set(request.url(), request.postData() ?? '');
 		const body = bucket.get(request.url());
 		const status = request.method() === 'GET' && body === undefined ? 404 : 200;
+		// Clearing the field mid-sync must never produce an unencrypted upload.
+		if (status === 404) await page.getByLabel('Passphrase').clear();
 		await route.fulfill({ status, headers, body: body ?? '' });
 	});
-	return context.newPage();
+	return page;
 }
 
 async function sync(page: Page): Promise<void> {

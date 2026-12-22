@@ -3,6 +3,20 @@ import { exportSocial, importSocial } from '../social/backup.ts';
 import { connectIfNeeded, socialDb } from '../social/client.ts';
 import { flights } from '../store.ts';
 import { decrypt, encrypt, isEncrypted } from './crypto.ts';
+import { type BackupTarget, syncBackup } from './target.ts';
+
+// Capture one passphrase for the entire read/merge/write, even if the field changes.
+// Authored by LLM, model GPT-6
+export async function syncLogbook(target: BackupTarget, passphrase: string): Promise<number> {
+	if (!passphrase) throw new Error('Cloud backups require a passphrase');
+	return syncBackup(
+		target,
+		// Authored by LLM, model GPT-6
+		(text) => restoreBackup(text, passphrase),
+		// Authored by LLM, model GPT-6
+		() => createBackup(passphrase)
+	);
+}
 
 /**
  * The whole logbook as backup text. With a passphrase it is encrypted and also carries the

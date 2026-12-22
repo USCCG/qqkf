@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { driveTarget } from '#lib/backup/gdrive.ts';
 	import { loadGoogleAuth, requestToken } from '#lib/backup/google-auth.ts';
-	import { createBackup, restoreBackup } from '#lib/backup/logbook.ts';
-	import { syncBackup } from '#lib/backup/target.ts';
+	import { syncLogbook } from '#lib/backup/logbook.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	let { clientId, passphrase }: { clientId: string; passphrase: string } = $props();
@@ -21,19 +20,17 @@
 		}
 	}
 
+	// Edited by LLM, model GPT-6
 	async function sync(): Promise<void> {
-		if (passphrase === '') {
+		const password = passphrase;
+		if (password === '') {
 			status = m.passphrase_needed();
 			return;
 		}
 		busy = true;
 		status = m.sync_busy();
 		try {
-			const count = await syncBackup(
-				driveTarget(await requestToken(clientId)),
-				(text) => restoreBackup(text, passphrase),
-				() => createBackup(passphrase)
-			);
+			const count = await syncLogbook(driveTarget(await requestToken(clientId)), password);
 			status = m.sync_done({ count });
 		} catch {
 			status = m.sync_failed();

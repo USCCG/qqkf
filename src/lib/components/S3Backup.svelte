@@ -1,13 +1,12 @@
 <script lang="ts">
 	import * as v from 'valibot';
-	import { createBackup, restoreBackup } from '#lib/backup/logbook.ts';
+	import { syncLogbook } from '#lib/backup/logbook.ts';
 	import {
 		loadS3Config,
 		type S3Config,
 		s3ConfigSchema,
 		saveS3Config
 	} from '#lib/backup/s3-config.ts';
-	import { syncBackup } from '#lib/backup/target.ts';
 	import TextField from '#lib/components/TextField.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 
@@ -33,23 +32,21 @@
 		['secretAccessKey', m.s3_secret_key, 'password']
 	];
 
+	// Edited by LLM, model GPT-6
 	async function sync(event: SubmitEvent): Promise<void> {
 		event.preventDefault();
+		const password = passphrase;
 		const config = v.safeParse(s3ConfigSchema, fields);
 		// Cloud copies are always encrypted.
 		if (!config.success) status = m.s3_incomplete();
-		else if (passphrase === '') status = m.passphrase_needed();
+		else if (password === '') status = m.passphrase_needed();
 		else {
 			saveS3Config(config.output);
 			busy = true;
 			status = m.sync_busy();
 			try {
 				const { s3Target } = await import('#lib/backup/s3.lazy.ts');
-				const count = await syncBackup(
-					s3Target(config.output),
-					(text) => restoreBackup(text, passphrase),
-					() => createBackup(passphrase)
-				);
+				const count = await syncLogbook(s3Target(config.output), password);
 				status = m.sync_done({ count });
 			} catch {
 				status = m.sync_failed();
