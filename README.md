@@ -17,8 +17,9 @@ Nothing is live: there are no delays, gates or positions.
 
 - From a boarding pass only route, date, flight number, seat and cabin are kept. Your name and
   booking reference are never stored.
-- Friends receive your flights except private ones, never seat or note. They can keep what they
-  have received, even after you remove them.
+- Sharing starts off for each new friend. If you turn it on, they receive past and upcoming
+  flights except private ones, never seat or note. They can keep what they have received,
+  even after you remove them.
 - Sharing works only while **both of you have the app open**. Public Nostr relays are used to find
   each other. Some mobile or company networks also need a TURN server (see Settings).
 - Storage keys and the TURN password are kept unencrypted in your browser.

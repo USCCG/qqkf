@@ -5,7 +5,7 @@
 	import { groups } from '#lib/social/client.ts';
 	import type { GroupInvite } from '#lib/social/group-invite.ts';
 
-	let { invite }: { invite: GroupInvite } = $props();
+	let { invite, ondismiss }: { invite: GroupInvite; ondismiss: () => void } = $props();
 
 	async function join(): Promise<void> {
 		const id = await (await groups()).joinGroup(invite);
@@ -19,5 +19,6 @@
 	<p>{m.group_join_explain()}</p>
 	<nav>
 		<button type="button" onclick={() => void join()}>{m.join()}</button>
+		<button type="button" class="border" onclick={ondismiss}>{m.cancel()}</button>
 	</nav>
 </article>

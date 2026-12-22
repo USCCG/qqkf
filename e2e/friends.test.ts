@@ -19,6 +19,7 @@ test('opening an invite link offers to add the inviter', async ({ browser }) => 
 	await expect(bob.getByRole('heading', { name: 'Add Alice as a friend?' })).toBeVisible();
 });
 
+// Edited by LLM, model GPT-6
 test('two people pair by invite link and receive each other’s flights', async ({ browser }) => {
 	test.setTimeout(90_000);
 	const alice = await person(browser, port, 'Alice', 'HND');
@@ -30,8 +31,11 @@ test('two people pair by invite link and receive each other’s flights', async 
 	const elsewhere = link.replace(/^http:\/\/[^/]+/, 'http://unreachable.invalid:5176');
 	await bob.getByLabel('paste an invite').fill(elsewhere);
 	await bob.getByRole('button', { name: 'Open invite' }).click();
+	await expect(bob.getByLabel('Share my flights')).not.toBeChecked();
+	await bob.getByText('Share my flights').click();
 	await bob.getByRole('button', { name: 'Add', exact: true }).click();
 
+	await alice.getByText('Share my flights').click({ timeout: 30_000 });
 	await alice.getByRole('button', { name: 'Accept' }).click({ timeout: 30_000 });
 
 	await expect(alice.getByRole('listitem')).toContainText('flights: 1', { timeout: 30_000 });

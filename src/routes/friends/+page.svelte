@@ -4,6 +4,7 @@
 	import { resolve } from '$app/paths';
 	import { SvelteURL } from 'svelte/reactivity';
 	import { page } from '$app/state';
+	import FriendPrompt from '#lib/components/FriendPrompt.svelte';
 	import GroupJoin from '#lib/components/GroupJoin.svelte';
 	import GroupList from '#lib/components/GroupList.svelte';
 	import FriendList from '#lib/components/FriendList.svelte';
@@ -11,20 +12,17 @@
 	import TextField from '#lib/components/TextField.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { createProfile, friendRequests, session, socialDb } from '#lib/social/client.ts';
-	import { type GroupInvite, readGroupInvite } from '#lib/social/group-invite.ts';
-	import { encodeInvite, type InviteCode, readInvite } from '#lib/social/invite.ts';
+	import { readGroupInvite } from '#lib/social/group-invite.ts';
+	import { encodeInvite, readInvite } from '#lib/social/invite.ts';
 
 	const me = live(async () => (await socialDb.profile.get('me')) ?? null);
 	// From the address if the link was opened here, otherwise from what was pasted.
-	let pasted = $state.raw<InviteCode>();
-	const incoming = $derived(pasted ?? readInvite(page.url.hash));
-	let pastedGroup = $state.raw<GroupInvite>();
-	const incomingGroup = $derived(pastedGroup ?? readGroupInvite(page.url.hash));
+	let incoming = $derived(readInvite(page.url.hash));
+	let incomingGroup = $derived(readGroupInvite(page.url.hash));
 	let pasteText = $state('');
 	let pasteError = $state('');
 
 	let name = $state('');
-	let share = $state(true);
 	let link = $state('');
 
 	async function saveName(event: SubmitEvent): Promise<void> {
@@ -38,6 +36,7 @@
 		link = new SvelteURL(path, location.href).href;
 	}
 
+	// Edited by LLM, model GPT-6
 	function openPasted(event: SubmitEvent, myId: string): void {
 		event.preventDefault();
 		const read = readInvite(pasteText);
@@ -45,70 +44,69 @@
 		if (!read && !group) pasteError = m.paste_invalid();
 		else if ((read?.userId ?? group?.hostId) === myId) pasteError = m.paste_own();
 		else {
-			pasted = read;
-			pastedGroup = group;
+			incoming = read;
+			incomingGroup = group;
 			pasteText = '';
 			pasteError = '';
 		}
 	}
 
-	async function addIncoming(): Promise<void> {
+	// Authored by LLM, model GPT-6
+	function dismiss(): void {
+		incoming = undefined;
+		incomingGroup = undefined;
+		// Drop the secret from the address bar and history.
+		void goto(resolve('/friends'), { replace: true });
+	}
+
+	// Edited by LLM, model GPT-6
+	async function addIncoming(share: boolean): Promise<void> {
 		if (!incoming) return;
 		await (await session()).addFromInvite(incoming, share);
-		pasted = undefined;
-		// Drop the secret from the address bar and history.
-		await goto(resolve('/friends'), { replace: true });
+		dismiss();
 	}
 </script>
 
 <h1>{m.friends()}</h1>
 {#if $me === null}
+	{#if incoming}
+		<p>{m.add_friend({ name: incoming.name })}</p>
+	{:else if incomingGroup}
+		<p>{m.group_join({ name: incomingGroup.group })}</p>
+	{/if}
+	<p>{m.profile_help()}</p>
 	<form onsubmit={saveName}>
 		<TextField label={m.your_name()} bind:value={name} maxlength={60} required />
 		<button type="submit">{m.save()}</button>
 	</form>
 {:else if $me}
 	{#if incoming && incoming.userId !== $me.userId}
-		<article class="round secondary-container">
-			<h2>{m.add_friend({ name: incoming.name })}</h2>
-			<label class="checkbox">
-				<input type="checkbox" bind:checked={share} />
-				<span>{m.share_my_flights()}</span>
-			</label>
-			<nav>
-				<button type="button" onclick={() => void addIncoming()}>{m.add()}</button>
-			</nav>
-		</article>
+		{#key incoming.userId + incoming.secret}
+			<FriendPrompt
+				title={m.add_friend({ name: incoming.name })}
+				action={m.add()}
+				onaccept={addIncoming}
+				ondecline={dismiss}
+			/>
+		{/key}
+	{:else if incomingGroup && incomingGroup.hostId !== $me.userId}
+		<GroupJoin invite={incomingGroup} ondismiss={dismiss} />
+	{:else if incoming ?? incomingGroup}
+		<p>{m.paste_own()}</p>
+		<button type="button" class="border" onclick={dismiss}>{m.cancel()}</button>
 	{/if}
 
-	{#if incomingGroup && incomingGroup.hostId !== $me.userId}
-		<GroupJoin invite={incomingGroup} />
-	{/if}
-
-	{#each $friendRequests as request (request.userId)}
-		<article class="round secondary-container">
-			<h2>{m.friend_request({ name: request.name })}</h2>
-			<label class="checkbox">
-				<input type="checkbox" bind:checked={share} />
-				<span>{m.share_my_flights()}</span>
-			</label>
-			<nav>
-				<button type="button" onclick={() => void session().then((s) => s.accept(request, share))}>
-					{m.accept()}
-				</button>
-				<button
-					type="button"
-					class="border"
-					onclick={() => {
-						void session().then((s) => {
-							s.decline(request);
-						});
-					}}
-				>
-					{m.decline()}
-				</button>
-			</nav>
-		</article>
+	{#each $friendRequests as request (request.userId + request.secret)}
+		<FriendPrompt
+			title={m.friend_request({ name: request.name })}
+			action={m.accept()}
+			onaccept={// Authored by LLM, model GPT-6
+			async (share: boolean) => (await session()).accept(request, share)}
+			ondecline={// Authored by LLM, model GPT-6
+			async () => {
+				(await session()).decline(request);
+			}}
+		/>
 	{/each}
 
 	<button type="button" onclick={() => void invite($me.userId, $me.name)}>{m.invite()}</button>
