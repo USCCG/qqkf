@@ -1,6 +1,6 @@
 # Quanqiukefei
 
-A free, open source flight logbook. No server and no account: your flights stay in your browser.
+A free flight logbook. No server and no account: your flights stay in your browser.
 
 - Add flights by scanning a boarding pass, by hand, or from a myFlightradar24 export.
 - See them as a list, on a globe, and as stats.
@@ -58,7 +58,12 @@ Other services the app talks to, and when:
 ## Hosting your own
 
 The build output in `build/` is static files. The `Deploy` workflow publishes it to GitHub Pages
-(set Pages to "GitHub Actions" in the repository settings).
+(set Pages to "GitHub Actions" in the repository settings). Settings links to the source at the
+deployed commit. Make sure visitors can access that repository.
+
+For another host, serve `build/` over HTTPS and use `404.html` as the fallback for deep links.
+Set `BASE_PATH` when serving from a subdirectory such as `/qqkf`. Set `VITE_SOURCE_URL` at build
+time to link to the matching source from Settings.
 
 **S3 or R2 backup.** Create a key limited to one bucket and give the bucket a CORS rule:
 
@@ -120,5 +125,5 @@ polygons from [Natural Earth](https://www.naturalearthdata.com/downloads/110m-ph
 
 ## License
 
-[AGPL-3.0-or-later](LICENSE). If you run a modified version for others, you have to offer them
-its source.
+See [LICENCE](LICENCE) and [LICENCE.orig](LICENCE.orig) together. Both files are included in
+the static build.

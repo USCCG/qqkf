@@ -13,6 +13,7 @@
 
 	// Set at build time by whoever hosts the app; without it Drive is not offered.
 	const driveClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+	const sourceUrl = import.meta.env.VITE_SOURCE_URL;
 	let status = $state('');
 	let passphrase = $state('');
 
@@ -77,3 +78,13 @@
 	<DriveBackup clientId={driveClientId} {passphrase} />
 {/if}
 <NetworkSettings />
+{#if sourceUrl}
+	<a
+		class="link"
+		href={sourceUrl}
+		rel="external"
+		download={sourceUrl.endsWith('.zip') ? 'source.zip' : undefined}
+	>
+		{m.source_code()}
+	</a>
+{/if}

@@ -46,6 +46,7 @@
 	"field_duration": "Duration",
 	"duration": "{hours} h {minutes} min",
 	"settings": "Settings",
+	"source_code": "Source code for this version",
 	"backup": "Backup",
 	"export_file": "Export JSON",
 	"export_encrypted": "Export encrypted JSON",
