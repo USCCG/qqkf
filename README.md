@@ -4,6 +4,8 @@ A free, open source flight logbook. No server and no account: your flights stay 
 
 - Add flights by scanning a boarding pass, by hand, or from a myFlightradar24 export.
 - See them as a list, on a globe, and as stats.
+- Search your logbook offline by airport code, date, flight number, airline, aircraft or
+  registration. Combine terms, for example `LHR 2026 BA7`.
 - Share with friends directly, browser to browser.
 - Compete in a group for a season. Members see each other's totals, never flights, and
   whoever leads may talk trash.

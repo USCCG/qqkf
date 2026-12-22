@@ -6,6 +6,8 @@
 	"update_reload": "Reload",
 	"update_later": "Later",
 	"logbook": "Logbook",
+	"search_flights": "Search by airport code, date or flight",
+	"search_matches": "Matching flights: {count}",
 	"add_flight": "Add flight",
 	"flight_saved": "Flight saved.",
 	"view_saved": "View {from} → {to} on {date}",
