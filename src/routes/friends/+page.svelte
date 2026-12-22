@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { renderSVG } from 'uqr';
+	import { formatTime } from '#lib/format.ts';
+	import InviteLink from '#lib/components/InviteLink.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { SvelteURL } from 'svelte/reactivity';
@@ -23,17 +24,31 @@
 	let pasteError = $state('');
 
 	let name = $state('');
-	let link = $state('');
+	let selected = $state('');
+	// Authored by LLM, model GPT-6
+	const invites = live(() => socialDb.invites.toCollection().reverse().sortBy('createdAt'));
 
 	async function saveName(event: SubmitEvent): Promise<void> {
 		event.preventDefault();
 		if (name.trim()) await createProfile(name.trim().slice(0, 60));
 	}
 
-	async function invite(userId: string, myName: string): Promise<void> {
-		const secret = await (await session()).createInvite();
-		const path = `${resolve('/friends')}#invite=${encodeInvite({ userId, name: myName, secret })}`;
-		link = new SvelteURL(path, location.href).href;
+	// Edited by LLM, model GPT-6
+	async function invite(): Promise<void> {
+		selected = await (await session()).createInvite();
+	}
+
+	// Authored by LLM, model GPT-6
+	function inviteLink(userId: string, name: string, secret: string): string {
+		const code = encodeInvite({ userId, name, secret });
+		return new SvelteURL(`${resolve('/friends')}#invite=${code}`, location.href).href;
+	}
+
+	// Authored by LLM, model GPT-6
+	async function revoke(secret: string): Promise<void> {
+		if (!confirm(m.invite_revoke_confirm())) return;
+		await socialDb.invites.delete(secret);
+		await (await session()).refresh();
 	}
 
 	// Edited by LLM, model GPT-6
@@ -109,12 +124,37 @@
 		/>
 	{/each}
 
-	<button type="button" onclick={() => void invite($me.userId, $me.name)}>{m.invite()}</button>
-	{#if link}
-		<p>{m.invite_explain()}</p>
-		<TextField label={m.invite_link()} value={link} readonly />
-		<img src="data:image/svg+xml,{encodeURIComponent(renderSVG(link))}" alt={m.invite_qr()} />
-	{/if}
+	<!-- Edited by LLM, model GPT-6 -->
+	<button type="button" onclick={() => void invite()}>{m.invite()}</button>
+	{#each $invites ?? [] as { secret, createdAt } (secret)}
+		<article class="border round">
+			<p>{m.invite_pending({ time: formatTime(createdAt) })}</p>
+			{#if selected === secret}
+				<p>{m.invite_explain()}</p>
+				<InviteLink link={inviteLink($me.userId, $me.name, secret)} />
+			{/if}
+			<nav class="wrap">
+				<button
+					type="button"
+					class="border"
+					onclick={// Authored by LLM, model GPT-6
+					() => {
+						selected = selected === secret ? '' : secret;
+					}}
+				>
+					{selected === secret ? m.invite_hide() : m.invite_show()}
+				</button>
+				<button
+					type="button"
+					class="border"
+					onclick={// Authored by LLM, model GPT-6
+					() => void revoke(secret)}
+				>
+					{m.invite_revoke()}
+				</button>
+			</nav>
+		</article>
+	{/each}
 
 	<form
 		onsubmit={(event) => {
@@ -131,14 +171,3 @@
 
 	<GroupList />
 {/if}
-
-<style>
-	img {
-		display: block;
-		width: 16rem;
-		margin-block: 1rem;
-		/* A QR code needs a light surround to be read, also in dark mode. */
-		background: white;
-		padding: 0.5rem;
-	}
-</style>

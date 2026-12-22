@@ -41,6 +41,9 @@ Friends do not need to use the same website: one can run the app locally and the
 Paste the invite link into the Friends page. Both still need a relay in common, and the app must be
 served over HTTPS or from `localhost`.
 
+Each friend link works for one person. You can copy it again or revoke it on the Friends page
+until you accept a request. A group link can be used by multiple people with the host's approval.
+
 Other services the app talks to, and when:
 
 | Service                              | When                             |
