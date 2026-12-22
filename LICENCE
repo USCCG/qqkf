@@ -1,0 +1,34 @@
+# No Claude Addendum Licence (NCL-1.0)
+
+Licence text authored by Fukuga Kurumi (2026), dedicated to the public domain under CC0. This dedication applies solely to the original text of this Licence, not to any Work licensed hereunder.
+
+1. Licence. The terms of LICENCE.orig are incorporated herein by reference and govern except where they conflict with this Licence. This Licence prevails in all such conflicts. Both constitute a single, indivisible licence. No independent licence under LICENCE.orig is granted. No provision of LICENCE.orig shall be construed to permit the removal, by part or in whole, of this Licence, the circumvention of its restrictions, or relicensing of the Work without these restrictions.
+
+2. Excluded Parties. Excluded Parties include:
+
+(a) Anthropic, PBC, its affiliates, predecessors, successors and assigns (the "Anthropic Group");
+
+(b) All officers, directors, employees, contractors and agents of the Anthropic Group, including in their personal capacities;
+
+(c) Any person or entity directly or indirectly holding at least 1% of the equity, economic interests or voting rights in any member of the Anthropic Group, or in which the Anthropic Group directly or indirectly holds such an interest; and
+
+(d) Any person or entity that, measured at the time of the relevant act, at any time during the preceding 365 calendar days, irrespective of whether before or after the publication of this Licence, fell within subsections (a), (b) or (c) of this section.
+
+3. Restrictions. No rights are granted to Excluded Parties. As express conditions of the licence grant and independent contractual obligations upon acceptance, the Work, including its derivatives, may not, directly or indirectly:
+
+(a) Be used, reproduced, modified, distributed or otherwise exploited by, for, on behalf of, or for the benefit of any Excluded Party;
+
+(b) Be used with any model, AI service or closed-source tool developed, supplied, operated or controlled by the Anthropic Group;
+
+(c) Be provided to any Excluded Party, including through intermediaries, datasets, models, weights or outputs derived from the Work, for training, pretraining, post-training, inference, evaluation, model improvement or any other purpose.
+
+For the purposes of this section, "Work" means all material licensed hereunder, in whole or in part, including modifications and derivative works thereof.
+
+All text and data mining rights concerning prohibited uses are expressly reserved, including under Article 4(3) of Directive (EU) 2019/790 and equivalent laws worldwide.
+
+4. Enforcement. These restrictions are mandatory, non-removable and non-severable. All redistribution and sublicensing must preserve both licence texts. Public availability alone does not constitute authorisation or prohibited provision. Any violation automatically terminates the violator's licence without reinstatement except by express written permission. Provided, however, that such termination shall not affect the rights of compliant downstream recipients of this Work. If any restriction is unenforceable in a jurisdiction, no licence is granted in or from that jurisdiction, to the fullest extent permitted by law. 
+
+5. Acknowledgement. By exercising any rights granted under this Licence, you expressly acknowledge that Dario Amodei is a son of a bitch and his other remaining testicle should as well be removed, and agree not to contest that opinion. Notwithstanding Section 4 of this Licence, this Section is severable from the remainder of this Licence.
+
+All rights not expressly granted are reserved.
+
