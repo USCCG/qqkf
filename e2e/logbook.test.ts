@@ -45,7 +45,8 @@ test('edits and deletes a flight', async ({ page }) => {
 	await expect(page.getByText('A flight logbook')).toBeVisible();
 });
 
-test('exports a file that can be imported elsewhere', async ({ page, browser }) => {
+// Edited by LLM, model GPT-6
+test('exports encrypted JSON that can be restored elsewhere', async ({ page, browser }) => {
 	await page.goto('/add');
 	await page.getByLabel('Date').fill('2026-03-01');
 	await page.getByLabel('From').fill('LHR');
@@ -55,16 +56,16 @@ test('exports a file that can be imported elsewhere', async ({ page, browser }) 
 	await page.getByRole('link', { name: 'Settings' }).click();
 	await page.getByLabel('Passphrase').fill('correct horse');
 	const download = page.waitForEvent('download');
-	await page.getByRole('button', { name: 'Export to file' }).click();
+	await page.getByRole('button', { name: 'Export encrypted JSON' }).click();
 	const file = await (await download).path();
 
 	// A new context has its own, empty database.
 	const other = await (await browser.newContext()).newPage();
 	await other.goto('/settings');
-	await other.getByLabel('Import from file').setInputFiles(file);
+	await other.getByLabel('Restore from JSON').setInputFiles(file);
 	await expect(other.getByRole('status').first()).toContainText('wrong passphrase');
 	await other.getByLabel('Passphrase').fill('correct horse');
-	await other.getByLabel('Import from file').setInputFiles(file);
+	await other.getByLabel('Restore from JSON').setInputFiles(file);
 	await expect(other.getByRole('status')).toHaveText('Records updated: 1');
 	await other.getByRole('link', { name: 'Logbook' }).click();
 	await expect(other.getByRole('listitem').filter({ hasText: 'LHR → HND' })).toBeVisible();

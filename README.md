@@ -23,6 +23,11 @@ Nothing is live: there are no delays, gates or positions.
 - Storage keys and the TURN password are kept unencrypted in your browser.
 - Browsers can delete site data. Keep a backup.
 
+For a full backup, enter a passphrase in Settings and choose **Export encrypted JSON**. Keep the
+passphrase separately. On a new device, use **Restore from JSON** before choosing a name. Flights
+merge by last edit. The app restores your identity, friends and groups only if the device has no
+identity yet. With an empty passphrase the exported JSON is a readable flight log only.
+
 CSV exports include private flights, seats and notes in plain text. The app preserves the cabin
 and privacy flag in its own CSVs. Older files and myFlightradar24 exports lack the flag, so choose
 “Make all new flights private” before importing if you want to keep them to yourself.

@@ -16,11 +16,19 @@
 	let status = $state('');
 	let passphrase = $state('');
 
+	// Edited by LLM, model GPT-6
 	async function exportFile(): Promise<void> {
-		download(`flights-${today()}.json`, await createBackup(passphrase));
+		status = '';
+		try {
+			download(`flights-${today()}.json`, await createBackup(passphrase));
+		} catch {
+			status = m.export_failed();
+		}
 	}
 
+	// Edited by LLM, model GPT-6
 	async function exportCsv(): Promise<void> {
+		status = '';
 		try {
 			const text = toCsv(await flights.list(), await loadAirports());
 			download(`flights-${today()}.csv`, text, 'text/csv');
@@ -45,11 +53,13 @@
 
 <h1>{m.settings()}</h1>
 <h2>{m.backup()}</h2>
+<p>{m.backup_identity()}</p>
 <TextField label={m.passphrase()} type="password" bind:value={passphrase} autocomplete="off" />
-<p>{m.passphrase_explain()}</p>
+<p>{passphrase ? m.passphrase_explain() : m.backup_plain()}</p>
 <nav class="wrap">
-	<button type="button" onclick={() => void exportFile()}>{m.export_file()}</button>
-	<button type="button" class="border" onclick={() => void exportCsv()}>{m.export_csv()}</button>
+	<button type="button" onclick={() => void exportFile()}>
+		{passphrase ? m.export_encrypted() : m.export_file()}
+	</button>
 	<label class="button border">
 		<span>{m.import_file()}</span>
 		<input
@@ -60,6 +70,8 @@
 	</label>
 </nav>
 <p role="status">{status}</p>
+<p>{m.backup_csv()}</p>
+<button type="button" class="border" onclick={() => void exportCsv()}>{m.export_csv()}</button>
 <S3Backup {passphrase} />
 {#if driveClientId}
 	<DriveBackup clientId={driveClientId} {passphrase} />
