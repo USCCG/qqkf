@@ -24,6 +24,7 @@
 	let airports = $state.raw<Airports>();
 	let airportsFailed = $state(false);
 	let saving = $state(false);
+	let saveFailed = $state(false);
 
 	type TextName = Exclude<FieldName, 'from' | 'to' | 'cabin' | 'note' | 'visibility' | 'source'>;
 	const inputs: { name: TextName; label: () => string; type?: 'date' | 'time' }[] = [
@@ -46,14 +47,19 @@
 		}
 	});
 
+	// Edited by LLM, model GPT-6
 	async function submit(event: SubmitEvent): Promise<void> {
 		event.preventDefault();
+		if (saving) return;
+		saveFailed = false;
 		const result = toDraft(fields);
 		invalid = 'invalid' in result ? result.invalid : new Set();
 		if (!('draft' in result)) return;
 		saving = true;
 		try {
 			await onsave(result.draft);
+		} catch {
+			saveFailed = true;
 		} finally {
 			saving = false;
 		}
@@ -134,6 +140,8 @@
 
 	{#if invalid.size > 0}
 		<p role="alert" class="error-text">{m.form_invalid()}</p>
+	{:else if saveFailed}
+		<p role="alert" class="error-text">{m.save_failed()}</p>
 	{/if}
 	<nav>
 		<button type="submit" disabled={saving}>{m.save()}</button>
