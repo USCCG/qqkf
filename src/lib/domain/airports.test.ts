@@ -11,8 +11,10 @@ describe('bundled airports', () => {
 		expect(airports.size).toBeGreaterThan(5000);
 	});
 
-	it('puts an exact code first', () => {
+	// Edited by LLM, model GPT-6
+	it('puts an exact IATA or ICAO code first', () => {
 		expect(codes('hnd')[0]).toBe('HND');
+		expect(codes('zbaa')[0]).toBe('PEK');
 	});
 
 	it('finds by city, ignoring accents', () => {

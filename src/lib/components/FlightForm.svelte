@@ -93,13 +93,16 @@
 					invalid={invalid.has(input.name)}
 				/>
 				{#if input.name === 'flightNumber'}
-					<RouteLookup
-						flightNumber={fields.flightNumber}
-						{airports}
-						onfound={(route) => {
-							Object.assign(fields, route);
-						}}
-					/>
+					{#key fields.flightNumber}
+						<RouteLookup
+							flightNumber={fields.flightNumber}
+							{airports}
+							canPrefill={!fields.from && !fields.to && !fields.airline}
+							onfound={(route) => {
+								Object.assign(fields, route);
+							}}
+						/>
+					{/key}
 				{/if}
 			</div>
 		{/each}

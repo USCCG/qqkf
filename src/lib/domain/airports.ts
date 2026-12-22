@@ -47,8 +47,9 @@ const fold = (text: string): string =>
 		.toLowerCase();
 
 /** Lower is better; undefined means no match. */
+// Edited by LLM, model GPT-6
 function score(airport: Airport, query: string): number | undefined {
-	if (fold(airport.code) === query) return 0;
+	if (fold(airport.code) === query || airport.icao.toLowerCase() === query) return 0;
 	const city = fold(airport.city);
 	const name = fold(airport.name);
 	if (city.startsWith(query)) return 1;

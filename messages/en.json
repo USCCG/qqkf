@@ -67,6 +67,7 @@
 	"csv_sharing": "Non-private flights count towards group scores and go to friends you share with.",
 	"csv_failed": "This is not a myFlightradar24 export.",
 	"lookup_route": "Look up route",
+	"lookup_use": "Use {from} → {to}",
 	"lookup_busy": "Looking up…",
 	"lookup_nothing": "No route known. Choose the airports yourself.",
 	"lookup_check": "Route data can be out of date, so check it.",
