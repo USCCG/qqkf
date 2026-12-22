@@ -8,7 +8,8 @@ A free, open source flight logbook. No server and no account: your flights stay 
 - Compete in a group for a season. Members see each other's totals, never flights, and
   whoever leads may talk trash.
 - Back up to a file, to your own S3 or Cloudflare R2 bucket, or to Google Drive.
-- Installs as an app and works offline (the map background and route lookup need a network).
+- Installs as an app and works offline, including a flat route map. The interactive globe and
+  flight number lookup need a network.
 
 Nothing is live: there are no delays, gates or positions.
 
@@ -107,7 +108,9 @@ score: countWhere(inCabin('economy'), atLeastKm(3700));
 
 Airports: [OurAirports](https://ourairports.com/data/) (public domain). Airlines and routes:
 [vradarserver/standing-data](https://github.com/vradarserver/standing-data) (CC0). Map:
-[OpenFreeMap](https://openfreemap.org/), © OpenMapTiles, data from OpenStreetMap.
+[OpenFreeMap](https://openfreemap.org/), © OpenMapTiles, data from OpenStreetMap. Offline land
+polygons from [Natural Earth](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/)
+([1:110m GeoJSON](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_land.geojson)).
 
 ## License
 

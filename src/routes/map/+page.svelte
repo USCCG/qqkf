@@ -2,6 +2,7 @@
 	import type { FeatureCollection } from 'geojson';
 	import { onMount, type Component, type ComponentProps } from 'svelte';
 	import { loadAirports } from '#lib/airports.ts';
+	import FlatMap from '#lib/components/FlatMap.svelte';
 	import type RouteMap from '#lib/components/RouteMap.lazy.svelte';
 	import type { Airports } from '#lib/domain/airports.ts';
 	import { routeFeatures } from '#lib/domain/routes.ts';
@@ -13,6 +14,12 @@
 	let Map = $state.raw<Component<ComponentProps<typeof RouteMap>>>();
 	let airports = $state.raw<Airports>();
 	let failed = $state(false);
+	let flat = $state(false);
+
+	// Authored by LLM, model GPT-6
+	function useFlatMap(): void {
+		flat = true;
+	}
 
 	const friends = live(() => socialDb.friends.toArray());
 	const palette = ['#dc2626', '#16a34a', '#d97706', '#9333ea', '#0891b2'];
@@ -38,16 +45,22 @@
 	}
 	const layers = $derived($logbook && airports ? layersFor(airports) : []);
 
+	// Edited by LLM, model GPT-6
 	onMount(async () => {
 		try {
-			const [component, list] = await Promise.all([
-				import('#lib/components/RouteMap.lazy.svelte'),
-				loadAirports()
-			]);
-			Map = component.default;
-			airports = list;
+			airports = await loadAirports();
 		} catch {
 			failed = true;
+			return;
+		}
+		if (!navigator.onLine) {
+			useFlatMap();
+			return;
+		}
+		try {
+			Map = (await import('#lib/components/RouteMap.lazy.svelte')).default;
+		} catch {
+			useFlatMap();
 		}
 	});
 </script>
@@ -59,12 +72,16 @@
 		<span style:color={friend.color}>● {friend.name} </span>
 	{/each}
 {/if}
-{#if Map}
-	<!-- Recreated when the set of layers changes, because they are drawn in the order added. -->
-	{#key layers.length}
-		<Map {layers} />
-	{/key}
-	<p>{m.map_online_note()}</p>
+{#if flat}
+	<FlatMap {layers} />
+	<p>{m.map_flat_note()}</p>
+{:else if Map}
+	<!-- WebGL initialization can throw before the map can report its own errors. -->
+	<svelte:boundary onerror={useFlatMap}>
+		{#key layers.length}
+			<Map {layers} onfailed={useFlatMap} />
+		{/key}
+	</svelte:boundary>
 {:else if failed}
 	<p>{m.map_failed()}</p>
 {/if}

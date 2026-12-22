@@ -15,9 +15,22 @@
 	interface Props {
 		/** Each set of routes is drawn in its own colour. */
 		layers: { id: string; color: string; data: FeatureCollection }[];
+		onfailed: () => void;
 	}
 
-	let { layers }: Props = $props();
+	let { layers, onfailed }: Props = $props();
+	let loaded = false;
+
+	// Authored by LLM, model GPT-6
+	function ready(): void {
+		loaded = true;
+	}
+
+	// Authored by LLM, model GPT-6
+	function failed(): void {
+		// A missing tile after startup should not take a working globe away.
+		if (!loaded) onfailed();
+	}
 
 	/** Start the globe turned towards the first airport shown, not the middle of nowhere. */
 	const center = (): [number, number] => {
@@ -33,6 +46,8 @@
 
 <MapLibre
 	class="route-map"
+	onload={ready}
+	onerror={failed}
 	style="https://tiles.openfreemap.org/styles/positron"
 	transformStyle={(_previous, next) => withoutBoundaries(next)}
 	center={center()}

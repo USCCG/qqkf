@@ -3,7 +3,8 @@ import { expect, test } from '@playwright/test';
 // The tile host is stubbed with an empty style, so the test needs no network.
 test.use({ serviceWorkers: 'block' });
 
-test('draws the map', async ({ page }) => {
+// Edited by LLM, model GPT-6
+test('draws routes even when the tile host is unavailable', async ({ page }) => {
 	await page.route('https://tiles.openfreemap.org/**', (route) =>
 		route.fulfill({
 			json: { version: 8, sources: {}, layers: [] },
@@ -28,4 +29,11 @@ test('draws the map', async ({ page }) => {
 	// Give the worker time to load and draw before looking for errors.
 	await page.waitForTimeout(1000);
 	expect(errors).toEqual([]);
+
+	// Authored by LLM, model GPT-6
+	await page.route('https://tiles.openfreemap.org/**', (route) => route.abort());
+	await page.reload();
+	const flat = page.getByRole('img', { name: 'Route map' });
+	await expect(flat).toBeVisible();
+	await expect(flat.locator('circle')).toHaveCount(2);
 });
