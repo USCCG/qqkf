@@ -89,6 +89,17 @@ authorised JavaScript origin, enable the Drive API, and set the repository varia
     pnpm verify   # must pass on every commit
     pnpm data     # refresh the bundled airports and airlines
 
+### Publish with the GitHub App
+
+For maintainers, put `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY` (PEM with escaped newlines)
+and `GITHUB_REPOSITORY` in a local `.env` with mode 600. The repository must match the HTTPS
+push URL of `origin`. The App needs Contents and Workflows write access on that repository.
+
+Run `pnpm bot:setup` once to set this checkout's commit identity and install the push guard.
+Use `pnpm bot:push --dry-run` to check access, then `pnpm bot:push` to publish the current
+branch. Both commands run `pnpm privacy:check` on the committed history before requesting a
+short-lived repository token. Keep the App key on your machine.
+
 ### Commit rules
 
 1. A commit that makes a design decision records it in its message.

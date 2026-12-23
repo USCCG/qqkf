@@ -7,3 +7,6 @@ node_modules
 .env.*
 vite.config.ts.timestamp-*
 /project.inlang/cache
+.secret
+.client-secret
+*.pem

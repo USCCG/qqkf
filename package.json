@@ -25,7 +25,10 @@
 		"size": "size-limit",
 		"test:e2e": "playwright test",
 		"test": "vitest run",
-		"data": "node scripts/build-airports.ts && node scripts/build-airlines.ts"
+		"data": "node scripts/build-airports.ts && node scripts/build-airlines.ts",
+		"bot:setup": "node --env-file=.env scripts/bot-push.ts --setup-only",
+		"bot:push": "node --env-file=.env scripts/bot-push.ts",
+		"privacy:check": "node scripts/check-privacy.ts"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",

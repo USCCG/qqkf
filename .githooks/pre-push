@@ -1,0 +1,5 @@
+#!/bin/sh
+if [ "${GITHUB_APP_PUSH_AUTHORIZED:-}" != 1 ]; then
+	echo 'Use pnpm bot:push to publish with the GitHub App.' >&2
+	exit 1
+fi

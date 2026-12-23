@@ -17,7 +17,10 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
+      - run: pnpm privacy:check
+      # On the first push to main there is no previous tip. Deploy verifies the imported app.
       - name: Verify every new commit
+        if: github.event_name != 'push' || !github.event.created || github.ref != 'refs/heads/main'
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: scripts/verify-commits.sh "$BASE"
