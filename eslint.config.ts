@@ -51,6 +51,12 @@ export default defineConfig(
 		}
 	},
 	{
+		// Tampermonkey installs the plain JavaScript file directly.
+		files: ['static/qqkf.user.js'],
+		extends: [ts.configs.disableTypeChecked],
+		rules: { 'no-undef': 'error', '@typescript-eslint/explicit-function-return-type': 'off' }
+	},
+	{
 		files: ['**/*.lazy.ts', '**/*.lazy.svelte'],
 		rules: { '@typescript-eslint/no-restricted-imports': 'off' }
 	},

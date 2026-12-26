@@ -55,6 +55,20 @@ Other services the app talks to, and when:
 | Nostr relays and public STUN servers | you have friends or open invites |
 | Your S3/R2 bucket, Google            | you back up or connect there     |
 
+## Optional flight history helper
+
+[Install the Tampermonkey script](https://usccg.github.io/qqkf/qqkf.user.js) for the
+[hosted logbook](https://usccg.github.io/qqkf/). In **Add flight**, enter a flight number
+and optionally a departure date. Open **FR24** or **FlightAware**, click **QQKF** on the
+English history page and select one completed flight. Check the local times and privacy
+setting in the original tab before saving. The helper fills empty fields only.
+
+The selected website sees the requested flight. The script reads the row you pick and
+passes those fields through Tampermonkey storage, clearing them on receipt. It needs no
+API key and makes no background requests to either tracker. Use only records you are
+entitled to use. Both [Flightradar24](https://www.flightradar24.com/terms-of-service) and
+[FlightAware](https://www.flightaware.com/about/terms-of-use/) restrict automated collection.
+
 ## Hosting your own
 
 The build output in `build/` is static files. The `Deploy` workflow publishes it to GitHub Pages
