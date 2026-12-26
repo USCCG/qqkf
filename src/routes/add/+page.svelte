@@ -11,16 +11,21 @@
 	import { flights, requestPersistence } from '#lib/store.ts';
 
 	let saved = $state.raw<Flight>();
-	/** Scanned legs still waiting to be checked and saved; the first one fills the form. */
+	/** Scanned or pasted legs waiting to be checked and saved; the first one fills the form. */
 	let pending = $state.raw<Partial<FlightFields>[]>([]);
 	// Changing the key gives a fresh form.
 	let formKey = $state(0);
 
 	// Edited by LLM, model GPT-6
-	function scanned(legs: Partial<FlightFields>[]): void {
+	function reset(legs: Partial<FlightFields>[]): void {
 		saved = undefined;
 		pending = legs;
 		formKey++;
+	}
+
+	// Authored by LLM, model GPT-6
+	function queue(legs: Partial<FlightFields>[]): void {
+		pending = legs;
 	}
 
 	// Edited by LLM, model GPT-6
@@ -31,7 +36,7 @@
 		if (duplicate && !confirm(m.confirm_duplicate(draft))) return;
 		const flight = await flights.add(draft);
 		void requestPersistence();
-		scanned(pending.slice(1));
+		reset(pending.slice(1));
 		saved = flight;
 		window.scrollTo(0, 0);
 	}
@@ -44,14 +49,22 @@
 		{m.view_saved(saved)}
 	</a>
 {/if}
-<ScanCamera onscan={scanned} />
-<ScanImage onscan={scanned} />
+<ScanCamera onscan={reset} />
+<ScanImage onscan={reset} />
 <div class="space"></div>
 {#if pending.length > 0}
-	<p>{m.scan_check({ count: pending.length })}</p>
+	<p>
+		{pending[0]?.source === 'boarding-pass'
+			? m.scan_check({ count: pending.length })
+			: m.history_left({ count: pending.length })}
+	</p>
 {/if}
 {#key formKey}
-	<FlightForm initial={pending[0] ?? {}} onsave={save} />
+	<FlightForm
+		initial={pending[0] ?? {}}
+		onsave={save}
+		onqueue={pending.length ? undefined : queue}
+	/>
 {/key}
 
 <h2>{m.csv_title()}</h2>

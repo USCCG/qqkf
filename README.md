@@ -10,8 +10,8 @@ A free flight logbook. No server and no account: your flights stay in your brows
 - Compete in a group for a season. Members see each other's totals, never flights, and
   whoever leads may talk trash.
 - Back up to a file, to your own S3 or Cloudflare R2 bucket, or to Google Drive.
-- Installs as an app and works offline, including a flat route map. The interactive globe and
-  flight number lookup need a network.
+- Installs as an app and works offline, including a flat route map. The interactive globe
+  needs a network.
 
 Nothing is live: there are no delays, gates or positions.
 
@@ -51,9 +51,16 @@ Other services the app talks to, and when:
 | Service                              | When                             |
 | ------------------------------------ | -------------------------------- |
 | OpenFreeMap                          | the map page                     |
-| GitHub (vradarserver/standing-data)  | you press "Look up route"        |
 | Nostr relays and public STUN servers | you have friends or open invites |
 | Your S3/R2 bucket, Google            | you back up or connect there     |
+
+## Paste a FlightAware link
+
+In **Add flight**, paste one or two FlightAware detail links into **Flight number**.
+A link ending in `/UAL1221/history/20261222/1755Z/PHNL/KLAX` gives UA1221 from HNL to LAX.
+Check the local departure date and press **Save** for each flight. The scheduled UTC time
+in the link is used only to find the date. This works locally without an extension.
+On a scanned pass, links leave the airports, date, flight number, seat and cabin alone.
 
 ## Optional flight history helper
 
@@ -149,7 +156,7 @@ score: countWhere(inCabin('economy'), atLeastKm(3700));
 
 ## Data
 
-Airports: [OurAirports](https://ourairports.com/data/) (public domain). Airlines and routes:
+Airports: [OurAirports](https://ourairports.com/data/) (public domain). Airlines:
 [vradarserver/standing-data](https://github.com/vradarserver/standing-data) (CC0). Map:
 [OpenFreeMap](https://openfreemap.org/), © OpenMapTiles, data from OpenStreetMap. Offline land
 polygons from [Natural Earth](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/)

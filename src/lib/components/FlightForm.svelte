@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import AirportField from '#lib/components/AirportField.svelte';
-	import RouteLookup from '#lib/components/RouteLookup.svelte';
+	import { fillHistory, flightAwareLinks } from '#lib/import/history.ts';
 	import TextField from '#lib/components/TextField.svelte';
 	import { cabinNames } from '#lib/cabins.ts';
 	import { loadAirports } from '#lib/airports.ts';
@@ -11,11 +11,12 @@
 	import { m } from '#lib/paraglide/messages.js';
 
 	interface Props {
+		onqueue?: ((legs: Partial<FlightFields>[]) => void) | undefined;
 		initial?: Partial<FlightFields>;
 		onsave: (draft: FlightDraft) => Promise<void>;
 	}
 
-	let { initial = {}, onsave }: Props = $props();
+	let { initial = {}, onsave, onqueue }: Props = $props();
 
 	// The form owns its values once shown; later changes to `initial` must not overwrite typing.
 	// svelte-ignore state_referenced_locally
@@ -24,6 +25,35 @@
 	let airports = $state.raw<Airports>();
 	let airportsFailed = $state(false);
 	let saving = $state(false);
+	let importing = $state(false);
+	let status = $state('');
+
+	// Authored by LLM, model GPT-6
+	async function paste(event: ClipboardEvent): Promise<void> {
+		if (event.target instanceof HTMLTextAreaElement) return;
+		const text = event.clipboardData?.getData('text/plain').trim();
+		if (!text || !/^https?:\/\/(?:[a-z0-9-]+\.)*flightaware\.com\//i.test(text)) return;
+		event.preventDefault();
+		if (saving || importing) return;
+		importing = true;
+		status = '';
+		try {
+			const [first, second] = await flightAwareLinks(text);
+			if (!first || (second && !onqueue)) {
+				status = m.history_single();
+			} else if (!fillHistory(fields, first.fields, first.alternate)) {
+				status = m.history_conflict();
+			} else {
+				invalid = new Set();
+				if (second) onqueue?.([first.fields, second.fields]);
+				status = m.history_check();
+			}
+		} catch {
+			status = m.history_invalid();
+		} finally {
+			importing = false;
+		}
+	}
 	let saveFailed = $state(false);
 
 	type TextName = Exclude<FieldName, 'from' | 'to' | 'cabin' | 'note' | 'visibility' | 'source'>;
@@ -50,7 +80,7 @@
 	// Edited by LLM, model GPT-6
 	async function submit(event: SubmitEvent): Promise<void> {
 		event.preventDefault();
-		if (saving) return;
+		if (saving || importing) return;
 		saveFailed = false;
 		const result = toDraft(fields);
 		invalid = 'invalid' in result ? result.invalid : new Set();
@@ -65,6 +95,8 @@
 		}
 	}
 </script>
+
+<svelte:window onpaste={paste} />
 
 <form onsubmit={submit} novalidate>
 	<div class="grid">
@@ -99,16 +131,10 @@
 					invalid={invalid.has(input.name)}
 				/>
 				{#if input.name === 'flightNumber'}
-					{#key fields.flightNumber}
-						<RouteLookup
-							flightNumber={fields.flightNumber}
-							{airports}
-							canPrefill={!fields.from && !fields.to && !fields.airline}
-							onfound={(route) => {
-								Object.assign(fields, route);
-							}}
-						/>
-					{/key}
+					<small>{m.history_paste()}</small>
+					{#if status}
+						<p role="status">{status}</p>
+					{/if}
 				{/if}
 			</div>
 		{/each}
@@ -144,6 +170,6 @@
 		<p role="alert" class="error-text">{m.save_failed()}</p>
 	{/if}
 	<nav>
-		<button type="submit" disabled={saving}>{m.save()}</button>
+		<button type="submit" disabled={saving || importing}>{m.save()}</button>
 	</nav>
 </form>

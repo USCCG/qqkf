@@ -15,7 +15,7 @@ const { data } = Papa.parse((await response.text()).replace(/^\uFEFF/, ''), {
 	skipEmptyLines: true
 });
 
-// Only airlines with both codes can turn a ticket's flight number into a route.
+// Only airlines with both codes can translate between passenger and tracking flight numbers.
 const lines = v
 	.parse(v.array(row), data)
 	.filter((a) => /^[A-Z0-9]{2}$/.test(a.IATA) && /^[A-Z]{3}$/.test(a.ICAO))
