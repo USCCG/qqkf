@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import * as v from 'valibot';
 	import AirportField from '#lib/components/AirportField.svelte';
-	import { fillHistory, flightAwareLinks } from '#lib/import/history.ts';
+	import { fillHistory, flightAwareLinks, historySchema } from '#lib/import/history.ts';
 	import TextField from '#lib/components/TextField.svelte';
 	import { cabinNames } from '#lib/cabins.ts';
 	import { loadAirports } from '#lib/airports.ts';
@@ -13,7 +14,7 @@
 	interface Props {
 		onqueue?: ((legs: Partial<FlightFields>[]) => void) | undefined;
 		initial?: Partial<FlightFields>;
-		onsave: (draft: FlightDraft) => Promise<void>;
+		onsave: (draft: FlightDraft, fromTracker: boolean) => Promise<boolean>;
 	}
 
 	let { initial = {}, onsave, onqueue }: Props = $props();
@@ -27,18 +28,22 @@
 	let saving = $state(false);
 	let importing = $state(false);
 	let status = $state('');
+	let form: HTMLFormElement;
+	let saveFailed = $state(false);
 
-	// Authored by LLM, model GPT-6
+	// Edited by LLM, model GPT-6
 	async function paste(event: ClipboardEvent): Promise<void> {
 		if (event.target instanceof HTMLTextAreaElement) return;
 		const text = event.clipboardData?.getData('text/plain').trim();
 		if (!text || !/^https?:\/\/(?:[a-z0-9-]+\.)*flightaware\.com\//i.test(text)) return;
 		event.preventDefault();
 		if (saving || importing) return;
+		const target = form;
 		importing = true;
 		status = '';
 		try {
 			const [first, second] = await flightAwareLinks(text);
+			if (!target.isConnected) return;
 			if (!first || (second && !onqueue)) {
 				status = m.history_single();
 			} else if (!fillHistory(fields, first.fields, first.alternate)) {
@@ -54,7 +59,6 @@
 			importing = false;
 		}
 	}
-	let saveFailed = $state(false);
 
 	type TextName = Exclude<FieldName, 'from' | 'to' | 'cabin' | 'note' | 'visibility' | 'source'>;
 	const inputs: { name: TextName; label: () => string; type?: 'date' | 'time' }[] = [
@@ -78,27 +82,63 @@
 	});
 
 	// Edited by LLM, model GPT-6
-	async function submit(event: SubmitEvent): Promise<void> {
+	function submit(event: SubmitEvent): void {
 		event.preventDefault();
-		if (saving || importing) return;
+		void save(false);
+	}
+
+	// Authored by LLM, model GPT-6
+	async function save(fromTracker: boolean): Promise<string> {
+		if (saving || importing) return 'busy';
 		saveFailed = false;
 		const result = toDraft(fields);
 		invalid = 'invalid' in result ? result.invalid : new Set();
-		if (!('draft' in result)) return;
+		if (!('draft' in result)) return 'invalid';
 		saving = true;
 		try {
-			await onsave(result.draft);
+			return (await onsave(result.draft, fromTracker)) ? 'saved' : 'duplicate';
 		} catch {
 			saveFailed = true;
+			return 'failed';
 		} finally {
 			saving = false;
 		}
 	}
+
+	// Reply on the original form even if a successful save has already replaced it.
+	// Authored by LLM, model GPT-6
+	async function receive(event: Event): Promise<void> {
+		const target = form;
+		let result = 'invalid';
+		try {
+			if (!(event instanceof CustomEvent) || typeof event.detail !== 'string') return;
+			const record = v.parse(historySchema, JSON.parse(event.detail));
+			if (saving || importing) result = 'busy';
+			else if (!fillHistory(fields, record)) {
+				status = m.history_conflict();
+				result = 'conflict';
+			} else {
+				status = '';
+				result = await save(true);
+				if (result === 'duplicate') status = m.history_duplicate();
+			}
+		} catch {
+			status = m.history_invalid_record();
+		} finally {
+			target.dispatchEvent(new CustomEvent('qqkf-result', { detail: result }));
+		}
+	}
+
+	// Authored by LLM, model GPT-6
+	onMount(() => {
+		// Authored by LLM, model GPT-6
+		form.addEventListener('qqkf-save', (event) => void receive(event));
+	});
 </script>
 
 <svelte:window onpaste={paste} />
 
-<form onsubmit={submit} novalidate>
+<form bind:this={form} onsubmit={submit} novalidate>
 	<div class="grid">
 		<div class="s12 m6">
 			<AirportField
@@ -125,6 +165,7 @@
 		{#each inputs as input (input.name)}
 			<div class="s12 m6">
 				<TextField
+					name={input.name}
 					label={input.label()}
 					type={input.type ?? 'text'}
 					bind:value={fields[input.name]}
@@ -132,6 +173,7 @@
 				/>
 				{#if input.name === 'flightNumber'}
 					<small>{m.history_paste()}</small>
+					<div data-qqkf-history></div>
 					{#if status}
 						<p role="status">{status}</p>
 					{/if}

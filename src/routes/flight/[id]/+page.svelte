@@ -13,9 +13,11 @@
 	const flight = $derived($logbook?.find((candidate) => candidate.id === id));
 	let editing = $state(false);
 
-	async function save(draft: FlightDraft): Promise<void> {
+	// Edited by LLM, model GPT-6
+	async function save(draft: FlightDraft): Promise<boolean> {
 		await flights.update(id, draft);
 		editing = false;
+		return true;
 	}
 
 	async function remove(): Promise<void> {

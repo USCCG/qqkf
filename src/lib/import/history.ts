@@ -2,6 +2,22 @@ import { asset } from '$app/paths';
 import * as v from 'valibot';
 import { loadAirports } from '../airports.ts';
 import type { FlightFields } from '../domain/form.ts';
+import { flightDraftSchema } from '../domain/flight.ts';
+
+// Accept only tracker data. Seat, cabin, privacy, source and notes belong to the logbook.
+export const historySchema = v.object({
+	...v.pick(flightDraftSchema, [
+		'date',
+		'from',
+		'to',
+		'aircraftType',
+		'registration',
+		'departureTime',
+		'arrivalTime',
+		'airline'
+	]).entries,
+	flightNumber: v.unwrap(flightDraftSchema.entries.flightNumber)
+});
 
 const airlines = v.array(v.strictTuple([v.string(), v.string(), v.string()]));
 const detail =
@@ -65,17 +81,23 @@ export async function flightAwareLinks(
 }
 
 // Authored by LLM, model GPT-6
-export function fillHistory(
-	fields: FlightFields,
-	incoming: Partial<FlightFields>,
-	alternate: string
-): boolean {
-	const number = fields.flightNumber
+function normalizeNumber(number: string): string {
+	return number
 		.trim()
 		.toUpperCase()
 		.replace(' ', '')
 		.replace(/^([A-Z0-9]{2}|[A-Z]{3})0+(?=\d)/, '$1');
-	if (number && number !== incoming.flightNumber && number !== alternate) return false;
+}
+
+// Edited by LLM, model GPT-6
+export function fillHistory(
+	fields: FlightFields,
+	incoming: Partial<FlightFields>,
+	alternate = ''
+): boolean {
+	const number = normalizeNumber(fields.flightNumber);
+	if (number && number !== normalizeNumber(incoming.flightNumber ?? '') && number !== alternate)
+		return false;
 	for (const key of ['date', 'from', 'to'] as const) {
 		if (fields[key] && fields[key].trim().toUpperCase() !== incoming[key]) return false;
 	}

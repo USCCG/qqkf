@@ -29,16 +29,17 @@
 	}
 
 	// Edited by LLM, model GPT-6
-	async function save(draft: FlightDraft): Promise<void> {
+	async function save(draft: FlightDraft, fromTracker: boolean): Promise<boolean> {
 		saved = undefined;
 		// Authored by LLM, model GPT-6
 		const duplicate = (await flights.list()).some((flight) => isSameFlight(flight, draft));
-		if (duplicate && !confirm(m.confirm_duplicate(draft))) return;
+		if (duplicate && (fromTracker || !confirm(m.confirm_duplicate(draft)))) return false;
 		const flight = await flights.add(draft);
 		void requestPersistence();
 		reset(pending.slice(1));
 		saved = flight;
 		window.scrollTo(0, 0);
+		return true;
 	}
 </script>
 

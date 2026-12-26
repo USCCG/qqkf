@@ -74,6 +74,8 @@
 	"csv_failed": "This is not a myFlightradar24 export.",
 	"history_paste": "Paste a FlightAware detail link here to fill the flight.",
 	"history_left": "Flights left to save from links: {count}",
+	"history_duplicate": "Already in your logbook. No new flight saved.",
+	"history_invalid_record": "Could not read the selected flight. Check the date, airports and local times.",
 	"history_single": "Paste one link at a time for this flight.",
 	"history_check": "Check the departure date and route, then press Save to add this to your logbook.",
 	"history_conflict": "The flight number, date or airports do not match. No changes made.",
