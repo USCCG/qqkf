@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         QQKF · 航班历史助手
 // @namespace    https://github.com/USCCG/qqkf
-// @version      1.0.0
+// @version      1.1.0
 // @description  从手动选中的 Flightradar24 或 FlightAware 历史行补全航班草稿
 // @match        https://usccg.github.io/qqkf/*
 // @match        https://www.flightradar24.com/data/flights/*
@@ -84,23 +84,103 @@ function readRow(row, fr24) {
 	};
 }
 
+const detailURL =
+	/^https:\/\/(?:www\.)?flightaware\.com\/live\/flight\/([A-Z0-9]{3,8})\/history\/\d{8}\/\d{4}Z\/([A-Z0-9]{3,4})\/([A-Z0-9]{3,4})\/?$/i;
+
+// Match the date printed at departure. The UTC date in the link can be a different day.
 // Authored by LLM, model GPT-6
+function showLinks(panel, flight, day) {
+	const seen = new Set();
+	for (const anchor of document.querySelectorAll('tr td:first-child a[href*="/history/"]')) {
+		if (!anchor.getClientRects().length || calendarDay(anchor.innerText) !== day) continue;
+		const match = detailURL.exec(anchor.href);
+		if (!match || match[1].toUpperCase() !== flight || seen.has(anchor.href)) continue;
+		seen.add(anchor.href);
+		const link = document.createElement('a');
+		link.style.cssText =
+			'display:block;padding:10px;color:#1748a8;background:white;font:15px sans-serif';
+		link.textContent = `${day} · ${match[2]} → ${match[3]} · 详情`;
+		link.href = anchor.href + location.hash;
+		panel.prepend(link);
+	}
+	if (!seen.size) {
+		const hint = document.createElement('div');
+		hint.style.cssText = 'background:white;color:#333;padding:6px';
+		hint.textContent = `当前列表未找到 ${day} 的详情链接`;
+		panel.prepend(hint);
+	}
+}
+
+// Authored by LLM, model GPT-6
+function readDetail() {
+	const summary = document.querySelector('.flightPageSummaryBlock');
+	const active = document.querySelector('.flightPageDataRowActive[data-type="past"]');
+	if (!summary || (!active && !/arrived at/i.test(summary.innerText))) return;
+	const [origin, destination] = summary.querySelectorAll('.flightPageSummaryAirportCode');
+	const from = origin?.innerText.trim();
+	const to = destination?.innerText.trim();
+	const date = calendarDay(
+		summary.querySelector('.flightPageSummaryDepartureDay')?.innerText || ''
+	);
+	if (!date || !/^[A-Z]{3}$/.test(from) || !/^[A-Z]{3}$/.test(to)) return;
+	const plane = active?.querySelector('.flightPageActivityLogData.optional')?.innerText.trim();
+	const numbers = /^([A-Z0-9]{2}\d{1,4}[A-Z]?)\s+\(([A-Z]{3}\d{1,4}[A-Z]?)\)/i.exec(document.title);
+	return {
+		// Use the passenger-facing designator when the title explicitly pairs both codes.
+		'Flight number':
+			numbers && location.pathname.includes('/' + numbers[2] + '/') ? numbers[1] : '',
+		Date: date,
+		From: from,
+		To: to,
+		'Aircraft type': /^[A-Z0-9]{3,4}$/.test(plane) ? plane : '',
+		'Departure time (local)': clock(
+			summary.querySelector('.flightPageSummaryTimes .flightPageSummaryOrigin')?.innerText || ''
+		),
+		'Arrival time (local)': clock(
+			summary.querySelector('.flightPageSummaryTimes .flightPageSummaryDestination')?.innerText ||
+				''
+		)
+	};
+}
+
+// Edited by LLM, model GPT-6
 function pickRow(channel, flight, day) {
+	const fr24 = location.hostname.endsWith('flightradar24.com');
+	const detail = !fr24 && detailURL.test(location.origin + location.pathname);
+	const panel = document.createElement('div');
+	panel.style.cssText = 'position:fixed;right:16px;bottom:24px;z-index:2147483647';
 	const button = document.createElement('button');
 	button.type = 'button';
 	button.style.cssText =
-		'position:fixed;right:16px;bottom:24px;z-index:2147483647;border:0;border-radius:24px;background:#1748a8;color:white;padding:12px 18px;font:15px sans-serif;cursor:pointer';
+		'border:0;border-radius:24px;background:#1748a8;color:white;padding:12px 18px;font:15px sans-serif;cursor:pointer';
 	let picking = false;
-	button.textContent = `QQKF · 选择 ${flight} ${day}`;
+	button.textContent = detail ? `QQKF · 导入 ${flight}` : `QQKF · 选择 ${flight} ${day}`;
+	panel.append(button);
+	document.body.append(panel);
+	if (!fr24 && !detail && day) showLinks(panel, flight, day);
+
 	// Authored by LLM, model GPT-6
-	function toggle() {
+	function send(result) {
+		if (!location.pathname.toUpperCase().split('/').includes(flight))
+			return alert('航班号已变，请从 QQKF 重新打开。');
+		if (!result) return alert('无法识别这条记录，请选择英文版页面中已完成的航班。');
+		if (day && result.Date !== day) return alert('日期不一致，请选择 ' + day);
+		GM_setValue(channel, result);
+		// Authored by LLM, model GPT-6
+		setTimeout(() => GM_deleteValue(channel), 30000);
+		picking = false;
+		button.textContent = '已发送 · 请回 QQKF 核对';
+	}
+	// Authored by LLM, model GPT-6
+	button.onclick = (event) => {
+		if (!event.isTrusted) return;
+		if (detail) return send(readDetail());
 		picking = !picking;
 		button.textContent = picking ? '请点选一条航班记录 · 取消' : `QQKF · 选择 ${flight} ${day}`;
-	}
-	button.onclick = toggle;
-	document.body.append(button);
+	};
+	if (detail) return;
 	// Read just the row picked by the user, even when a table was rendered after page load.
-	// Authored by LLM, model GPT-6
+	// Edited by LLM, model GPT-6
 	document.addEventListener(
 		'click',
 		(event) => {
@@ -109,22 +189,45 @@ function pickRow(channel, flight, day) {
 			if (!row) return;
 			event.preventDefault();
 			event.stopImmediatePropagation();
-			if (!location.pathname.toUpperCase().split('/').includes(flight))
-				return alert('航班号已变，请从 QQKF 重新打开。');
-			const result = readRow(row, location.hostname.endsWith('flightradar24.com'));
-			if (!result) return alert('无法识别这条记录，请选择英文版历史表中已完成的航班。');
-			if (day && result.Date !== day) return alert('日期不一致，请选择 ' + day);
-			GM_setValue(channel, result);
-			// Authored by LLM, model GPT-6
-			setTimeout(() => GM_deleteValue(channel), 30000);
-			picking = false;
-			button.textContent = '已发送 · 请回 QQKF 核对';
+			send(readRow(row, fr24));
 		},
 		true
 	);
 }
 
+// Separate review buttons survive the form reset after saving the first of two flights.
+const pending = new Map();
+const batchListeners = [];
+let showPending;
+
 // Authored by LLM, model GPT-6
+function openDetails() {
+	const text = prompt('粘贴 1–2 条 FlightAware 航班详情链接，用空格或换行分开。');
+	if (!text?.trim()) return;
+	const urls = [...new Set(text.trim().split(/\s+/))];
+	// Authored by LLM, model GPT-6
+	if (urls.length > 2 || !urls.every((url) => detailURL.test(url)))
+		return alert('请输入一或两条完整的 FlightAware HTTPS 航班详情链接。');
+	if (pending.size && !confirm('清除尚未填入的候选航班？')) return;
+	pending.clear();
+	showPending();
+	for (const id of batchListeners.splice(0)) GM_removeValueChangeListener(id);
+	for (const url of urls) {
+		const flight = detailURL.exec(url)[1].toUpperCase();
+		const key = 'qqkf-' + crypto.randomUUID();
+		// Authored by LLM, model GPT-6
+		const id = GM_addValueChangeListener(key, (channel, previous, result, remote) => {
+			if (!remote || !result) return;
+			GM_deleteValue(channel);
+			pending.set(url, { ...result, 'Flight number': result['Flight number'] || flight });
+			showPending();
+		});
+		batchListeners.push(id);
+		GM_openInTab(`${url}#${key}/${flight}/`, { active: url === urls[0] });
+	}
+}
+
+// Edited by LLM, model GPT-6
 function install() {
 	if (!/^\/qqkf\/add\/?$/.test(location.pathname)) return;
 	if (document.querySelector('input[data-qqkf]')) return;
@@ -140,6 +243,45 @@ function install() {
 	const status = document.createElement('p');
 	status.setAttribute('role', 'status');
 	// Authored by LLM, model GPT-6
+	function fill(result) {
+		for (const field of ['Flight number', 'Date', 'From', 'To']) {
+			if (inputs[field].value && result[field] && inputs[field].value !== result[field]) {
+				status.textContent = '航班号、日期或机场不同，请先保存当前记录。';
+				return;
+			}
+		}
+		for (const [field, value] of Object.entries(result)) {
+			const input = inputs[field];
+			if (!input || !value || input.value) continue;
+			input.value = value;
+			input.dispatchEvent(new Event('input', { bubbles: true }));
+		}
+		status.textContent = '已补全空白项，请核对机场、当地时间和隐私选项后再保存。';
+		return true;
+	}
+
+	const queue = document.createElement('div');
+	// Authored by LLM, model GPT-6
+	showPending = () => {
+		queue.replaceChildren();
+		for (const [url, item] of pending) {
+			const use = document.createElement('button');
+			use.type = 'button';
+			use.className = 'small';
+			use.textContent = `${item['Flight number']} · ${item.Date} · ${item.From} → ${item.To}`;
+			// Authored by LLM, model GPT-6
+			use.onclick = () => {
+				if (fill(item)) {
+					pending.delete(url);
+					showPending();
+				}
+			};
+			queue.append(use);
+		}
+	};
+	showPending();
+
+	// Edited by LLM, model GPT-6
 	async function lookup(fr24) {
 		const original = number.value;
 		const day = inputs.Date.value;
@@ -171,7 +313,7 @@ function install() {
 			: 'https://www.flightaware.com/live/flight/' + flight + '/history';
 		const channel = 'qqkf-' + crypto.randomUUID();
 		if (listener !== undefined) GM_removeValueChangeListener(listener);
-		// Authored by LLM, model GPT-6
+		// Edited by LLM, model GPT-6
 		listener = GM_addValueChangeListener(channel, async (key, previous, result, remote) => {
 			if (!remote || !result) return;
 			GM_deleteValue(key);
@@ -190,39 +332,33 @@ function install() {
 			}
 			if (!number.isConnected || number.value !== original)
 				return (status.textContent = '航班号已变，已忽略旧结果。');
-			for (const field of ['Date', 'From', 'To']) {
-				if (inputs[field].value && result[field] && inputs[field].value !== result[field]) {
-					status.textContent = '日期或机场不一致，原记录未改动。';
-					return;
-				}
-			}
-			for (const [field, value] of Object.entries(result)) {
-				const input = inputs[field];
-				if (!input || !value || input.value) continue;
-				input.value = value;
-				input.dispatchEvent(new Event('input', { bubbles: true }));
-			}
-			status.textContent = '已补全空白项，请核对机场、当地时间和隐私选项后再保存。';
+			// A route lookup always belongs to the number as originally typed.
+			delete result['Flight number'];
+			fill(result);
 		});
 		GM_openInTab(`${page}#${channel}/${flight}/${day}`, { active: true });
-		status.textContent = '在历史页点 QQKF，再选择一条记录。';
+		status.textContent =
+			day && !fr24
+				? '点击匹配日期的详情链接，或在历史表里选一行。'
+				: '在历史页点 QQKF，再选择一条记录。';
 	}
-	for (const name of ['FR24', 'FlightAware']) {
+	for (const name of ['FR24', 'FlightAware', 'FA 链接']) {
 		const button = document.createElement('button');
 		button.className = 'border small';
 		button.type = 'button';
 		button.textContent = name;
-		// Authored by LLM, model GPT-6
+		// Edited by LLM, model GPT-6
 		button.onclick = async () => {
 			try {
-				await lookup(name === 'FR24');
+				if (name === 'FA 链接') openDetails();
+				else await lookup(name === 'FR24');
 			} catch {
 				status.textContent = '无法打开历史页，请检查网络和油猴权限。';
 			}
 		};
 		tools.append(button);
 	}
-	tools.append(status);
+	tools.append(queue, status);
 }
 
 let listener;
@@ -236,7 +372,7 @@ if (location.hostname === 'usccg.github.io') {
 	if (request) {
 		// Authored by LLM, model GPT-6
 		const start = () => pickRow(request[1], request[2], request[3]);
-		if (document.body) start();
+		if (document.readyState !== 'loading') start();
 		else document.addEventListener('DOMContentLoaded', start, { once: true });
 	}
 }

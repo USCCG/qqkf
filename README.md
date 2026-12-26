@@ -63,7 +63,14 @@ and optionally a departure date. Open **FR24** or **FlightAware**, click **QQKF*
 English history page and select one completed flight. Check the local times and privacy
 setting in the original tab before saving. The helper fills empty fields only.
 
-The selected website sees the requested flight. The script reads the row you pick and
+For **FlightAware**, enter the local departure date to see matching details links on the
+history page. Pick the correct leg, then click **QQKF** on its detail page for gate times.
+The history table can show takeoff and landing times instead. If you already have one or
+two FlightAware detail URLs, use **FA 链接** on the add page. Paste the links separated by
+a space, click **QQKF** on each detail page and choose a result back in the logbook.
+Save each flight separately. Reloading the logbook clears the pending results.
+
+The selected website sees the requested flight. The script reads your chosen record and
 passes those fields through Tampermonkey storage, clearing them on receipt. It needs no
 API key and makes no background requests to either tracker. Use only records you are
 entitled to use. Both [Flightradar24](https://www.flightradar24.com/terms-of-service) and
