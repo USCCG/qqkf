@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         QQKF · 航班历史助手
 // @namespace    https://github.com/USCCG/qqkf
-// @version      2.0.0
+// @version      2.1.0
 // @description  从手动选中的 Flightradar24 或 FlightAware 历史记录保存航班到日志
 // @match        https://usccg.github.io/qqkf/*
 // @match        https://www.flightradar24.com/data/flights/*
@@ -55,7 +55,7 @@ function airport(cell) {
 // Edited by LLM, model GPT-6
 function readRow(row, fr24) {
 	const cells = [...row.querySelectorAll(':scope > td, :scope > [role="cell"]')];
-	const date = calendarDay(cells[0]?.innerText || '');
+	const date = rowDate(row);
 	if (!date || cells.length < (fr24 ? 9 : 7) || /cancelled|canceled|diverted/i.test(row.innerText))
 		return;
 	if (fr24 ? !/landed/i.test(cells[8].innerText) : !/\d+:\d\d/.test(cells[6].innerText)) return;
@@ -98,28 +98,62 @@ const messages = {
 const detailURL =
 	/^https:\/\/(?:www\.)?flightaware\.com\/live\/flight\/([A-Z0-9]{3,8})\/history\/\d{8}\/\d{4}Z\/([A-Z0-9]{3,4})\/([A-Z0-9]{3,4})\/?$/i;
 
-// Match the date printed at departure. The UTC date in the link can be a different day.
+// Use the displayed departure day. The UTC date in the URL can be different.
 // Authored by LLM, model GPT-6
-function showLinks(panel, flight, day) {
-	const seen = new Set();
-	for (const anchor of document.querySelectorAll('tr td:first-child a[href*="/history/"]')) {
-		if (!anchor.getClientRects().length || calendarDay(anchor.innerText) !== day) continue;
-		const match = detailURL.exec(anchor.href);
-		if (!match || match[1].toUpperCase() !== flight || seen.has(anchor.href)) continue;
-		seen.add(anchor.href);
-		const link = document.createElement('a');
-		link.style.cssText =
-			'display:block;padding:10px;color:#1748a8;background:white;font:15px sans-serif';
-		link.textContent = `${day} · ${match[2]} → ${match[3]} · 详情`;
-		link.href = anchor.href + location.hash;
-		panel.prepend(link);
+function rowDate(row) {
+	const cell = row.querySelector('td, [role="cell"]');
+	return calendarDay(cell?.querySelector('time')?.dateTime || cell?.innerText || '');
+}
+
+// Add choices as the tracker renders the requested day, including separate legs under one number.
+// Authored by LLM, model GPT-6
+function markDay(panel, flight, day, fr24, send) {
+	const linked = new Set();
+	// Authored by LLM, model GPT-6
+	function mark() {
+		for (const row of document.querySelectorAll('tr, [role="row"]')) {
+			if (row.querySelector('[data-qqkf-save]') || rowDate(row) !== day) continue;
+			if (/cancelled|canceled|diverted/i.test(row.innerText)) continue;
+			if (fr24 && !/landed/i.test(row.innerText)) continue;
+			const cell = row.querySelector('td, [role="cell"]');
+			const anchor = cell.querySelector('a[href*="/history/"]');
+			const match = anchor && detailURL.exec(anchor.origin + anchor.pathname);
+			if (match && match[1].toUpperCase() !== flight) continue;
+			const save = document.createElement('button');
+			save.type = 'button';
+			save.dataset.qqkfSave = '';
+			save.textContent = '保存到日志';
+			save.style.cssText =
+				'display:block;border:0;border-radius:6px;padding:5px;background:#1748a8;color:white;cursor:pointer;font:14px sans-serif';
+			// Authored by LLM, model GPT-6
+			save.onclick = (event) => {
+				event.preventDefault();
+				event.stopPropagation();
+				if (event.isTrusted) send(readRow(row, fr24), true);
+			};
+			cell.append(save);
+			if (match && !linked.has(anchor.pathname)) {
+				linked.add(anchor.pathname);
+				const link = document.createElement('a');
+				link.style.cssText =
+					'display:block;padding:10px;color:#1748a8;background:white;font:15px sans-serif';
+				link.textContent = `${day} · ${match[2]} → ${match[3]} · 详情`;
+				link.href = anchor.origin + anchor.pathname + location.hash;
+				panel.prepend(link);
+			}
+		}
 	}
-	if (!seen.size) {
-		const hint = document.createElement('div');
-		hint.style.cssText = 'background:white;color:#333;padding:6px';
-		hint.textContent = `当前列表未找到 ${day} 的详情链接`;
-		panel.prepend(hint);
-	}
+	mark();
+	// Authored by LLM, model GPT-6
+	const observer = new MutationObserver((changes) => {
+		for (const change of changes) {
+			if (change.target.closest?.('table, [role="table"]')) return mark();
+			for (const node of change.addedNodes) {
+				if (node.querySelector?.('tr, [role="row"]')) return mark();
+			}
+		}
+	});
+	observer.observe(document.body, { childList: true, subtree: true });
 }
 
 // Edited by LLM, model GPT-6
@@ -164,16 +198,18 @@ function pickRow(channel, flight, day) {
 	button.textContent = detail ? `QQKF · 保存 ${flight} 到日志` : `QQKF · 选择 ${flight} ${day}`;
 	panel.append(button);
 	document.body.append(panel);
-	if (!fr24 && !detail && day) showLinks(panel, flight, day);
+	if (!detail && day) markDay(panel, flight, day, fr24, send);
 
 	// Edited by LLM, model GPT-6
-	function send(result) {
+	function send(result, explicit = false) {
+		if (button.disabled) return;
 		if (!location.pathname.toUpperCase().split('/').includes(flight))
 			return alert('航班号已变，请从 QQKF 重新打开。');
 		if (!result) return alert('无法识别这条记录，请选择英文版页面中已完成的航班。');
 		if (day && result.date !== day) return alert('日期不一致，请选择 ' + day);
 		if (
 			!detail &&
+			!explicit &&
 			!confirm(`保存 ${flight} · ${result.date} · ${result.from} → ${result.to} 到日志？`)
 		)
 			return;
@@ -210,7 +246,13 @@ function pickRow(channel, flight, day) {
 	document.addEventListener(
 		'click',
 		(event) => {
-			if (!picking || !event.isTrusted || event.target === button) return;
+			if (
+				!picking ||
+				!event.isTrusted ||
+				panel.contains(event.target) ||
+				event.target.closest('[data-qqkf-save]')
+			)
+				return;
 			const row = event.target.closest('tr, [role="row"]');
 			if (!row) return;
 			event.preventDefault();
@@ -262,9 +304,10 @@ function install() {
 			? 'https://www.flightradar24.com/data/flights/' + flight.toLowerCase()
 			: 'https://www.flightaware.com/live/flight/' + flight + '/history';
 		const channel = 'qqkf-' + crypto.randomUUID();
-		if (listener !== undefined) GM_removeValueChangeListener(listener);
+		const previousListener = listeners.get(fr24);
+		if (previousListener !== undefined) GM_removeValueChangeListener(previousListener);
 		// Edited by LLM, model GPT-6
-		listener = GM_addValueChangeListener(channel, async (key, previous, result) => {
+		const listener = GM_addValueChangeListener(channel, async (key, previous, result) => {
 			if (!result || typeof result !== 'object') return;
 			// Authored by LLM, model GPT-6
 			function reply(code) {
@@ -283,7 +326,12 @@ function install() {
 				}
 				if (result.from.length !== 3 || result.to.length !== 3) return reply('airport');
 			}
-			if (!number.isConnected || number.value !== original || date.value !== day || key !== channel)
+			if (
+				!number.isConnected ||
+				number.value !== original ||
+				date.value !== day ||
+				listeners.get(fr24) !== listener
+			)
 				return reply('stale');
 			result.flightNumber = original;
 			// Authored by LLM, model GPT-6
@@ -292,11 +340,11 @@ function install() {
 			form.addEventListener('qqkf-result', (event) => reply(event.detail), { once: true });
 			form.dispatchEvent(new CustomEvent('qqkf-save', { detail }));
 		});
+		listeners.set(fr24, listener);
 		GM_openInTab(`${page}#${channel}/${flight}/${day}`, { active: true });
-		status.textContent =
-			day && !fr24
-				? '点击匹配日期的详情链接，或在历史表里选一行。'
-				: '在历史页点 QQKF，再选择一条记录。';
+		status.textContent = day
+			? '在对应日期那一行点「保存到日志」。如需登机口时间，可选 FlightAware 详情。'
+			: '在历史页点 QQKF，再选择一条记录。';
 	}
 	for (const name of ['FR24', 'FlightAware']) {
 		const button = document.createElement('button');
@@ -304,7 +352,8 @@ function install() {
 		button.type = 'button';
 		button.textContent = name;
 		// Edited by LLM, model GPT-6
-		button.onclick = async () => {
+		button.onclick = async (event) => {
+			if (!event.isTrusted) return;
 			try {
 				await lookup(name === 'FR24');
 			} catch {
@@ -316,7 +365,7 @@ function install() {
 	tools.append(status);
 }
 
-let listener;
+const listeners = new Map();
 if (location.hostname === 'usccg.github.io') {
 	new MutationObserver(install).observe(document, { childList: true, subtree: true });
 	install();

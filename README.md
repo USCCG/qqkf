@@ -65,16 +65,17 @@ On a scanned pass, links leave the airports, date, flight number, seat and cabin
 ## Optional flight history helper
 
 [Install the Tampermonkey script](https://usccg.github.io/qqkf/qqkf.user.js) for the
-[hosted logbook](https://usccg.github.io/qqkf/). In **Add flight**, enter a flight number
-and optionally a departure date. Open **FR24** or **FlightAware**, click **QQKF** on the
-English history page and select one completed flight. Set privacy in the logbook before opening a tracker.
-Saving from the tracker writes the flight to the original form’s logbook. Wait for
-**已保存到日志**. A mismatch or duplicate will leave the logbook unchanged. To add details
-to an existing flight, open it and choose **Edit** first. Only empty fields can be filled.
+[hosted logbook](https://usccg.github.io/qqkf/). In **Add flight** or **Edit**, set privacy,
+enter the flight number and local departure date, and open **FR24** or **FlightAware**.
+Keep the logbook tab open. On the English history page, choose **保存到日志** on the
+matching leg. Without a date, click **QQKF** and select a completed flight manually.
 
-On FlightAware, pick a matching date and leg, then choose **保存** on the detail page for
-gate times. The history table can show takeoff and landing times instead. On FR24 only
-include times if they are local to each airport.
+On FlightAware, choose a matching **详情** link and save from the detail page for gate
+times. The history table can show takeoff and landing times instead. On FR24 confirm
+times only if they are local to each airport.
+
+Wait for **已保存到日志** before leaving. A mismatch or duplicate leaves the logbook
+unchanged. Use **Edit** on the existing flight to fill empty fields from another source.
 
 The selected website sees the requested flight. The script reads your chosen record and
 passes those fields through Tampermonkey storage, clearing them on receipt. It needs no
